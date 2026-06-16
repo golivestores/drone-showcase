@@ -1,0 +1,451 @@
+/* ============================================================
+   ALTO AERIAL — daylight flight design system
+   ============================================================ */
+:root {
+  --ink: #0c2740;
+  --ink-soft: #46627e;
+  --cloud: #ffffff;
+  --mist: #eaf4fe;
+  --sky-light: #bfe3ff;
+  --orange: #ff5a1f;
+  --orange-deep: #e64a12;
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --shadow: 0 18px 50px rgba(12, 39, 64, 0.18);
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-body: "Schibsted Grotesk", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  /* fallback sky if WebGL is unavailable */
+  background: linear-gradient(to bottom, #2e8de0 0%, #8cc6f5 45%, #eaf4fe 100%) fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Canvas + layering
+   ============================================================ */
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
+main { position: relative; z-index: 1; }
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.brand-dot {
+  color: var(--orange);
+  font-size: 0.8em;
+  padding: 0 0.3em;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 1.8rem;
+  margin-left: auto;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.topbar-nav a {
+  color: var(--ink);
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.topbar-nav a:hover { opacity: 1; }
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn-pill {
+  display: inline-block;
+  background: var(--orange);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.8rem 1.7rem;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(255, 90, 31, 0.35);
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+}
+
+.btn-pill:hover {
+  background: var(--orange-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(255, 90, 31, 0.45);
+}
+
+.btn-quiet {
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--ink);
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 2px;
+  align-self: center;
+}
+
+.btn-quiet:hover { color: var(--orange-deep); }
+
+/* ============================================================
+   Route ribbon (fixed, bottom)
+   ============================================================ */
+.ribbon {
+  position: fixed;
+  bottom: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: min(520px, 86vw);
+  padding: 0.55rem 1rem;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+}
+
+.ribbon-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background-image: linear-gradient(90deg, var(--ink-soft) 38%, transparent 38%);
+  background-size: 9px 2px;
+  opacity: 0.9;
+}
+
+.ribbon-tick {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cloud);
+  border: 2px solid var(--ink-soft);
+  transform: translate(-50%, -50%);
+}
+
+.ribbon-plane {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  transform: translate(-50%, -54%);
+  font-size: 1.05rem;
+  color: var(--orange);
+  text-shadow: 0 2px 6px rgba(12, 39, 64, 0.25);
+}
+
+/* ============================================================
+   Panels
+   ============================================================ */
+.panel {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 7rem clamp(1.25rem, 6vw, 5.5rem) 8rem;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+  margin-bottom: 1.6rem;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.6rem, 11vw, 9.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+}
+
+.display-md { font-size: clamp(3rem, 8.5vw, 6.8rem); }
+
+.orange { color: var(--orange); font-style: normal; }
+
+.line { display: block; overflow: hidden; padding-bottom: 0.05em; }
+.line-in { display: inline-block; }
+
+.lede {
+  max-width: 32rem;
+  margin-top: 1.8rem;
+  font-size: 1.18rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin-top: 2.4rem;
+}
+
+.takeoff { justify-content: center; }
+
+.arrival { align-items: center; text-align: center; }
+
+.arrival .lede { margin-left: auto; margin-right: auto; }
+
+.arrival .cta-row { justify-content: center; }
+
+.arrival-note {
+  margin-top: 2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Boarding-pass cards
+   ============================================================ */
+.wp { align-items: center; }
+
+.pass {
+  width: min(980px, 100%);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pass-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.3rem 2rem;
+  border-bottom: 2px dashed rgba(12, 39, 64, 0.22);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.pass-wp {
+  color: var(--orange);
+  font-size: 1.05rem;
+}
+
+.pass-name {
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+}
+
+.pass-alt {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+}
+
+.pass-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding: 2.2rem 2rem;
+}
+
+.pass-cell h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.pass-cell p {
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+
+.pass-meta {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.64rem !important;
+  letter-spacing: 0.14em;
+  color: var(--ink) !important;
+}
+
+/* stats variant */
+.pass-body-stats { grid-template-columns: repeat(4, 1fr); }
+
+.pass-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.stat-big {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  line-height: 1;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-cap {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* quote variant */
+.pass-quote {
+  grid-column: 1 / -1;
+  max-width: 44rem;
+}
+
+.pass-quote p {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 1.1rem;
+}
+
+.pass-quote cite {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.pass-foot {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1rem 2rem 1.2rem;
+  border-top: 2px dashed rgba(12, 39, 64, 0.22);
+}
+
+/* barcode stripe */
+.barcode {
+  width: 110px;
+  height: 26px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px, transparent 2px 4px,
+    var(--ink) 4px 7px, transparent 7px 9px,
+    var(--ink) 9px 10px, transparent 10px 14px
+  );
+  opacity: 0.8;
+}
+
+.pass-foot-note {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.groundcrew {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1.6rem clamp(1.25rem, 4vw, 3rem) 4.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 900px) {
+  .topbar-nav { display: none; }
+
+  .pass-body { grid-template-columns: 1fr; gap: 1.6rem; }
+  .pass-body-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 1rem; }
+
+  .topbar .btn-pill { font-size: 0.8rem; padding: 0.6rem 1.2rem; }
+
+  .pass-head { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .pass-body-stats { grid-template-columns: 1fr; }
+
+  .ribbon { width: 92vw; font-size: 0.58rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn-pill { transition: none; }
+}

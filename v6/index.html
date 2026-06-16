@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magpie Works — The Unglamorous Aircraft</title>
+<meta name="description" content="Magpie builds matte-black workhorse drones for mines, ports and farms. Six rotors, six kilograms, one monthly price. No 'contact sales'.">
+<meta name="theme-color" content="#f2f2ee">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' fill='%23f2f2ee'/><rect x='4' y='4' width='16' height='16' fill='%23141414'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="halftone" aria-hidden="true"></canvas>
+
+<header class="mast">
+  <a class="mast-name" href="#top">MAGPIE WORKS</a>
+  <span class="mast-tag">INDUSTRIAL AIRCRAFT · EST. 2017</span>
+  <nav class="mast-nav" aria-label="Primary">
+    <a href="#plate1">PLATES</a>
+    <a href="#specs">SPECS</a>
+    <a href="#price">PRICE</a>
+  </nav>
+  <a class="btn-ink" href="#order">ORDER</a>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="spread hero">
+    <div class="block block-hero" data-print>
+      <p class="kicker">CATALOGUE №7 · PRINTED IN TWO COLOURS</p>
+      <h1 class="huge">THE<br>UNGLAMOROUS<br>AIRCRAFT.</h1>
+      <p class="copy">
+        Magpie builds matte-black workhorses for mines, ports and farms.
+        This page is printed in two colours because that is all the
+        truth needs.
+      </p>
+      <div class="row">
+        <a class="btn-ink" href="#plate1">READ THE PLATES ↓</a>
+        <a class="link-ink" href="#order">ORDER FORM</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLATE 01 ============ -->
+  <section class="spread plate plate-right" id="plate1">
+    <div class="block" data-print>
+      <p class="kicker">PLATE 01 · THE MACHINE</p>
+      <h2 class="big">SIX ROTORS,<br>BECAUSE FIVE<br>IS A GAMBLE.</h2>
+      <p class="copy">
+        A hexacopter keeps flying with one motor gone. That is the entire
+        design philosophy: assume failure, fly anyway.
+      </p>
+      <table class="mini-table">
+        <tr><td>AIRFRAME</td><td>M-6 “PICA”</td></tr>
+        <tr><td>ROTORS</td><td>6 × 22 IN</td></tr>
+        <tr><td>FINISH</td><td>MATTE, OBVIOUSLY</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PLATE 02 ============ -->
+  <section class="spread plate plate-left" id="plate2">
+    <div class="block" data-print>
+      <p class="kicker">PLATE 02 · FROM ABOVE</p>
+      <h2 class="big">LOSE A MOTOR.<br>NOBODY<br>NOTICES.</h2>
+      <p class="copy">
+        Motors one to six. Lose any one of them mid-flight and the
+        controller rebalances in ninety milliseconds. Your payload
+        never feels it.
+      </p>
+      <table class="mini-table">
+        <tr><td>REBALANCE</td><td>90 MS</td></tr>
+        <tr><td>FLY HOME ON</td><td>5 OF 6</td></tr>
+        <tr><td>PANIC REQUIRED</td><td>NONE</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PLATE 03 ============ -->
+  <section class="spread plate plate-right" id="plate3">
+    <div class="block" data-print>
+      <p class="kicker">PLATE 03 · THE HOLD</p>
+      <h2 class="big">SIX KILOS OF<br>WHATEVER<br>FITS.</h2>
+      <p class="copy">
+        A forty-centimetre bay under the belly: core samples, spare
+        valves, blood bags, lunch. It does not ask what the cargo is.
+        Neither do we.
+      </p>
+      <table class="mini-table">
+        <tr><td>PAYLOAD</td><td>6.0 KG</td></tr>
+        <tr><td>BAY</td><td>40 × 28 × 24 CM</td></tr>
+        <tr><td>DOOR</td><td>POWERED, HEATED</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ SPECS ============ -->
+  <section class="sheet" id="specs">
+    <div class="sheet-inner">
+      <p class="kicker" data-print>FULL SPECIFICATION · NOTHING WITHHELD</p>
+      <h2 class="big" data-print>THE WHOLE TRUTH,<br>IN ONE TABLE.</h2>
+      <table class="spec-table" data-print>
+        <tr><td>MAX TAKE-OFF WEIGHT</td><td>14.5 KG</td></tr>
+        <tr><td>PAYLOAD</td><td>6.0 KG</td></tr>
+        <tr><td>ENDURANCE, LOADED</td><td>42 MIN</td></tr>
+        <tr><td>WIND, SUSTAINED</td><td>18 M/S</td></tr>
+        <tr><td>RAIN &amp; DUST</td><td>IP55</td></tr>
+        <tr><td>TEMPERATURE</td><td>−30 … +50 °C</td></tr>
+        <tr><td>NOISE AT 50 M</td><td>68 DB — A DISHWASHER</td></tr>
+        <tr><td>SERVICE INTERVAL</td><td>EVERY 400 FLIGHT HOURS</td></tr>
+        <tr><td>THINGS IT CANNOT DO</td><td>FLY IN A HURRICANE. LIE.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PRICE ============ -->
+  <section class="sheet sheet-invert" id="price">
+    <div class="sheet-inner">
+      <p class="kicker kicker-invert" data-print>THE PRICE · YES, REALLY</p>
+      <h2 class="huge price-line" data-print>€1,490<span class="price-per">/MO</span></h2>
+      <p class="copy copy-invert" data-print>
+        Per aircraft, fleet-leased. Includes the aircraft, the dock, the
+        software, the repairs and the pilot — there is no pilot.
+        No tiers. No “contact sales”. The price is the price.
+      </p>
+      <div class="row" data-print>
+        <a class="btn-paper" href="#order">PLACE AN ORDER</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ORDER ============ -->
+  <section class="sheet" id="order">
+    <div class="sheet-inner order-inner">
+      <p class="kicker" data-print>ORDER FORM № ______</p>
+      <h2 class="big" data-print>WRITE TO US.<br>WE WRITE BACK.</h2>
+      <p class="copy" data-print>
+        One e-mail with your site and your cargo. You get a delivery date
+        and that price above, in writing, within one working day.
+      </p>
+      <div class="row" data-print>
+        <a class="btn-ink btn-wide" href="mailto:orders@magpieworks.aero">ORDERS@MAGPIEWORKS.AERO</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="basement">
+    <span>MAGPIE WORKS</span>
+    <span>MINES · PORTS · FARMS</span>
+    <span>TWO COLOURS, ZERO NONSENSE</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

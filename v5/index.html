@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KELVIN° — Aerial Thermal Diagnostics</title>
+<meta name="description" content="Kelvin flies thermal surveys that catch failure while it is still just warm. 30 mK sensitivity, anomalies graded and located, reports by sunrise.">
+<meta name="theme-color" content="#08080b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='none' stroke='%23fca50a' stroke-width='2.5'/><circle cx='12' cy='12' r='2.6' fill='%23dd513a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="ir" aria-hidden="true"></canvas>
+
+<!-- viewfinder chrome -->
+<div class="vf" aria-hidden="true">
+  <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span>
+  <span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+</div>
+<div class="vf-top mono" aria-hidden="true">
+  <span>PAL INFERNO</span><span>E 0.95</span><span>RNG −20…+150 °C</span>
+  <span class="vf-rec"><i class="rec-dot"></i>REC <span id="recTime">00:00:00</span></span>
+</div>
+<div class="vf-spot mono" aria-hidden="true">SPOT <span id="spotTemp">21.3</span> °C</div>
+<div class="vf-legend" aria-hidden="true">
+  <span class="mono">+150</span>
+  <div class="legend-bar"></div>
+  <span class="mono">−20</span>
+</div>
+
+<!-- 3D-anchored anomaly tags -->
+<div id="tags" aria-hidden="true">
+  <div class="tag" data-tag="0"><span class="tag-text mono">A-01 · 84.2 °C</span><span class="tag-pin"></span></div>
+  <div class="tag" data-tag="1"><span class="tag-text mono">A-02 · 61.8 °C</span><span class="tag-pin"></span></div>
+  <div class="tag" data-tag="2"><span class="tag-text mono">A-03 · 47.3 °C</span><span class="tag-pin"></span></div>
+  <div class="tag tag-cold" data-tag="3"><span class="tag-text mono">A-04 · 12.1 °C</span><span class="tag-pin"></span></div>
+</div>
+
+<header class="bar">
+  <a class="logo" href="#top">KELVIN<span class="logo-deg">°</span></a>
+  <nav class="bar-nav mono" aria-label="Primary">
+    <a href="#scan">SCAN</a>
+    <a href="#reads">READINGS</a>
+    <a href="#numbers">NUMBERS</a>
+  </nav>
+  <a class="btn-heat" href="#book">Book a survey</a>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <p class="eyebrow mono" data-up>KELVIN AERIAL DIAGNOSTICS · 30 MK SENSITIVITY · REPORTS BY SUNRISE</p>
+    <h1 class="h1">
+      <span class="h1-line"><span class="h1-in" data-h1>Heat tells</span></span>
+      <span class="h1-line"><span class="h1-in h1-hot" data-h1>the truth.</span></span>
+    </h1>
+    <p class="lede" data-up>
+      Kelvin flies thermal surveys that catch failure while it is still just
+      warm — substations, turbines, solar fields. Graded, located, and on
+      your desk by 07:00.
+    </p>
+    <div class="cta-row" data-up>
+      <a class="btn-heat" href="#book">Book a thermal survey</a>
+      <a class="link-quiet mono" href="#scan">RUN THE SCAN ↓</a>
+    </div>
+  </section>
+
+  <!-- ============ LIVE SCAN (pinned sweep) ============ -->
+  <section id="scan">
+    <div class="scan-pin">
+      <header class="scan-head mono" data-up>
+        LIVE SCAN · SECTOR 7 SUBSTATION · SWEEP <span id="sweepPct">000</span>%
+      </header>
+      <aside class="faults">
+        <div class="fault" data-fault="0">
+          <span class="fault-no mono">A-01</span>
+          <span class="fault-name">Joint overheat — busbar B2</span>
+          <span class="fault-temp mono">84.2 °C</span>
+          <span class="chip chip-high mono">HIGH</span>
+        </div>
+        <div class="fault" data-fault="1">
+          <span class="fault-no mono">A-02</span>
+          <span class="fault-name">Phase imbalance — feeder 4</span>
+          <span class="fault-temp mono">61.8 °C</span>
+          <span class="chip chip-med mono">MEDIUM</span>
+        </div>
+        <div class="fault" data-fault="2">
+          <span class="fault-no mono">A-03</span>
+          <span class="fault-name">Bearing friction — pump 11</span>
+          <span class="fault-temp mono">47.3 °C</span>
+          <span class="chip chip-watch mono">WATCH</span>
+        </div>
+        <div class="fault" data-fault="3">
+          <span class="fault-no mono">A-04</span>
+          <span class="fault-name">String offline — array C, runs cold</span>
+          <span class="fault-temp mono">12.1 °C</span>
+          <span class="chip chip-info mono">INFO</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ READINGS (services) ============ -->
+  <section class="block" id="reads">
+    <p class="eyebrow mono" data-up>WHAT WE READ</p>
+    <h2 class="h2" data-up>Three kinds of warm,<br>one kind of report</h2>
+    <div class="reads-grid">
+      <article class="read" data-up>
+        <div class="read-bar read-bar-1"></div>
+        <h3>Electrical</h3>
+        <p>Substations, lines and busbars. A loose joint runs hot for years
+        before it arcs — we grade it the first season it warms.</p>
+        <p class="read-meta mono">JOINTS · BUSHINGS · FEEDERS</p>
+      </article>
+      <article class="read" data-up>
+        <div class="read-bar read-bar-2"></div>
+        <h3>Mechanical</h3>
+        <p>Bearings, motors, kilns and steam traps. Friction shows up as
+        heat long before it shows up as vibration.</p>
+        <p class="read-meta mono">BEARINGS · MOTORS · TRAPS</p>
+      </article>
+      <article class="read" data-up>
+        <div class="read-bar read-bar-3"></div>
+        <h3>Solar &amp; envelope</h3>
+        <p>Dead strings run cold, wet insulation runs cold, leaking roofs run
+        cold. Sometimes the truth is a low number.</p>
+        <p class="read-meta mono">STRINGS · ROOFS · INSULATION</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ NUMBERS ============ -->
+  <section class="block" id="numbers">
+    <p class="eyebrow mono" data-up>THE INSTRUMENT, IN NUMBERS</p>
+    <ul class="gauge-list">
+      <li class="gauge" data-up>
+        <span class="gauge-value">30 <i>mK</i></span>
+        <span class="gauge-label">thermal sensitivity — a handprint, an hour later</span>
+        <span class="gauge-bar" data-bar style="--w: 92%"></span>
+      </li>
+      <li class="gauge" data-up>
+        <span class="gauge-value">4,812</span>
+        <span class="gauge-label">anomalies graded this year</span>
+        <span class="gauge-bar" data-bar style="--w: 78%"></span>
+      </li>
+      <li class="gauge" data-up>
+        <span class="gauge-value">€38 <i>M</i></span>
+        <span class="gauge-label">in failures pre-empted before they arced, seized or burned</span>
+        <span class="gauge-bar" data-bar style="--w: 64%"></span>
+      </li>
+      <li class="gauge" data-up>
+        <span class="gauge-value">07:00</span>
+        <span class="gauge-label">graded report on your desk, the morning after the flight</span>
+        <span class="gauge-bar" data-bar style="--w: 100%"></span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ============ BOOK ============ -->
+  <section class="block book" id="book">
+    <p class="eyebrow mono" data-up>DISPATCH</p>
+    <h2 class="h2 book-title" data-up>Put eyes on<br><span class="h1-hot">your heat.</span></h2>
+    <p class="lede" data-up>
+      One survey flight over your site, graded against last season's
+      baseline. The first anomaly usually pays for the year.
+    </p>
+    <div class="cta-row" data-up>
+      <a class="btn-heat" href="mailto:dispatch@kelvinaero.com">Book a thermal survey</a>
+    </div>
+    <p class="book-note mono" data-up>DISPATCH@KELVINAERO.COM · GRADED REPORT BY 07:00</p>
+  </section>
+
+  <footer class="basefoot mono">
+    <span>KELVIN° AERIAL THERMAL DIAGNOSTICS</span>
+    <span>ISO 18436-7 THERMOGRAPHERS · CAT II</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

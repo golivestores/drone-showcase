@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scale One — Sold at Actual Size</title>
+<meta name="description" content="The demo unit is already on your desk. View our aircraft at true 1:1 scale in 3D, then place it in your room with AR.">
+<meta name="theme-color" content="#E2E5E3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text x='2' y='18' font-family='sans-serif' font-weight='800' font-size='13'>1:1</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-roll="1">
+
+<!-- ============ THE STUDIO (fixed stage) ============ -->
+<model-viewer id="stage"
+  alt="Scale One folding quadcopter, rendered at actual size from the production CAD file"
+  camera-controls disable-zoom disable-pan disable-tap
+  touch-action="pan-y"
+  interpolation-decay="160"
+  camera-orbit="32deg 76deg 0.62m"
+  camera-target="0m 0.052m 0m"
+  field-of-view="32deg"
+  min-camera-orbit="auto auto 0.22m"
+  max-camera-orbit="auto auto 1.2m"
+  shadow-intensity="1.4" shadow-softness="0.8"
+  exposure="1.05"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+  xr-environment>
+
+  <div class="spot" slot="hotspot-gimbal" data-position="-0.006m 0.025m 0.092m" data-normal="0 0.2 1">
+    <span class="spot-pin"></span><span class="spot-tag">3-axis gimbal · 48&nbsp;MP</span>
+  </div>
+  <div class="spot" slot="hotspot-rotor" data-position="0.06m 0.099m 0.076m" data-normal="0 1 0">
+    <span class="spot-pin"></span><span class="spot-tag">Tool-free folding rotor</span>
+  </div>
+  <div class="spot" slot="hotspot-body" data-position="0m 0.064m -0.09m" data-normal="0 0.3 -1">
+    <span class="spot-pin"></span><span class="spot-tag">Sealed core, swappable cell</span>
+  </div>
+
+  <div class="dim" slot="hotspot-dimw" data-position="0m 0.002m 0.12m" data-normal="0 1 0">
+    <span class="dim-tag">350&nbsp;mm wide</span>
+  </div>
+  <div class="dim" slot="hotspot-dimh" data-position="-0.185m 0.052m 0m" data-normal="-1 0 0">
+    <span class="dim-tag">104&nbsp;mm tall</span>
+  </div>
+  <div class="dim" slot="hotspot-dimd" data-position="0m 0.002m -0.17m" data-normal="0 1 0">
+    <span class="dim-tag">329&nbsp;mm deep</span>
+  </div>
+
+  <button slot="ar-button" class="ar-launch" id="arLaunch">Place it in your room</button>
+  <div slot="progress-bar" class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+</model-viewer>
+
+<!-- ============ CHROME ============ -->
+<header class="mast">
+  <a class="mast-mark" href="#top">SCALE<b>ONE</b></a>
+  <span class="mast-claim">Sold at actual size</span>
+  <span class="roll-chip" id="rollChip">ROLL 01 · FOG</span>
+</header>
+
+<main id="top">
+
+  <!-- ROLL 01 · FOG -->
+  <section class="chapter" data-state="hero">
+    <div class="card card-hero">
+      <p class="eyebrow">True 1:1 · live production file · drag to inspect</p>
+      <h1 class="display">The demo unit is already<br>on your desk.</h1>
+      <p class="lede">This is not a render of our aircraft — it <em>is</em> our aircraft:
+      the production CAD file, served at actual size. Spin it here, then press the
+      button at the end and set it down in your room.</p>
+      <p class="scroll-cue" aria-hidden="true">Scroll — the studio changes paper ↓</p>
+    </div>
+  </section>
+
+  <!-- ROLL 02 · MINT -->
+  <section class="chapter chapter-right" data-state="gimbal">
+    <div class="card">
+      <p class="eyebrow">Roll 02 · The camera</p>
+      <h2 class="title">The part that earns the&nbsp;invoice.</h2>
+      <p class="body-copy">Three-axis gimbal, 48&nbsp;MP sensor, hung under the nose where
+      it belongs. Lean in — this close-up is the same file your survey data
+      will come from.</p>
+    </div>
+  </section>
+
+  <!-- ROLL 03 · MARIGOLD -->
+  <section class="chapter" data-state="rotor">
+    <div class="card">
+      <p class="eyebrow">Roll 03 · The rotors</p>
+      <h2 class="title">Folds in eight seconds.<br>Opens in four.</h2>
+      <p class="body-copy">Eight blades on four folding arms, each one swappable in the
+      field without tools. From above you can see why the case is the size of
+      a lunchbox.</p>
+    </div>
+  </section>
+
+  <!-- ROLL 04 · LILAC -->
+  <section class="chapter chapter-right" data-state="scale">
+    <div class="card">
+      <p class="eyebrow">Roll 04 · Actual size</p>
+      <h2 class="title">350 by 329 by 104.<br>Millimeters, not marketing.</h2>
+      <p class="body-copy">Every dimension on screen is measured from the file you're
+      looking at — and when you place it in AR, scaling is locked to 1:1.
+      What you see is exactly what arrives.</p>
+    </div>
+  </section>
+
+  <!-- ROLL 05 · INK -->
+  <section class="chapter chapter-ink" data-state="ar">
+    <div class="card card-ink">
+      <p class="eyebrow eyebrow-ink">Roll 05 · Your room</p>
+      <h2 class="title">Now set it down<br>in your space.</h2>
+      <p class="body-copy">On a phone, the button below opens your camera and parks this
+      aircraft on your actual desk — locked at actual size, so you can walk
+      around it before you ever talk to sales.</p>
+      <p class="ar-note" id="arNote">Checking AR support…</p>
+      <a class="cta-mail" href="mailto:fit@scaleone.aero">Or book the metal one — fit@scaleone.aero</a>
+    </div>
+  </section>
+
+  <footer class="base">
+    <span>SCALE ONE AIRCRAFT CO.</span>
+    <span>MODEL-VIEWER · WEBXR / SCENE VIEWER / QUICK LOOK</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<script>
+/* ============================================================
+   SCALE ONE — studio direction
+   model-viewer does the rendering & easing; we just call shots.
+   ============================================================ */
+const stage = document.getElementById("stage");
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* hosted: serve the real .gltf (Scene Viewer needs a fetchable URL).
+   double-clicked file://: fetch is CORS-blocked, so pull the same JSON
+   from model.js (classic scripts skip CORS) and hand over a blob URL */
+(async () => {
+  if (location.protocol !== "file:") {
+    stage.src = "drone-baked.gltf";
+    return;
+  }
+  await new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "model.js";
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  stage.src = URL.createObjectURL(
+    new Blob([JSON.stringify(window.DRONE_GLTF)], { type: "model/gltf+json" })
+  );
+})();
+
+/* ---------- shot list (wide / narrow framings) ---------- */
+const SHOTS = {
+  hero:   { orbit: "38deg 74deg 0.7m",   target: "-0.12m 0.06m 0m",  fov: "32deg",
+            nOrbit: "38deg 74deg 0.9m",  nTarget: "0m -0.12m 0m",    nFov: "44deg",
+            roll: 1, chip: "ROLL 01 · FOG",      spots: [] },
+  gimbal: { orbit: "8deg 86deg 0.33m",   target: "0m 0.045m 0.06m",  fov: "34deg",
+            nOrbit: "8deg 86deg 0.45m",  nTarget: "0m -0.01m 0.06m", nFov: "40deg",
+            roll: 2, chip: "ROLL 02 · MINT",     spots: ["gimbal"] },
+  rotor:  { orbit: "-28deg 32deg 0.5m",  target: "0m 0.07m 0m",      fov: "32deg",
+            nOrbit: "-28deg 32deg 0.75m", nTarget: "0m -0.03m 0m",   nFov: "46deg",
+            roll: 3, chip: "ROLL 03 · MARIGOLD", spots: ["rotor"] },
+  scale:  { orbit: "0deg 80deg 0.75m",   target: "0m 0.052m 0m",     fov: "30deg",
+            nOrbit: "0deg 80deg 0.95m",  nTarget: "0m -0.09m 0m",    nFov: "42deg",
+            roll: 4, chip: "ROLL 04 · LILAC",    spots: ["dimw", "dimh", "dimd"] },
+  ar:     { orbit: "212deg 70deg 0.58m", target: "0m 0.052m 0m",     fov: "32deg",
+            nOrbit: "212deg 70deg 0.8m", nTarget: "0m -0.1m 0m",     nFov: "38deg",
+            roll: 5, chip: "ROLL 05 · INK",      spots: ["body"] },
+};
+const ALL_SPOTS = ["gimbal", "rotor", "body", "dimw", "dimh", "dimd"];
+const narrowMQ = window.matchMedia("(max-width: 768px)");
+let currentState = "hero";
+
+function direct(name) {
+  const s = SHOTS[name];
+  if (!s) return;
+  currentState = name;
+  const narrow = narrowMQ.matches;
+  stage.cameraOrbit = narrow ? s.nOrbit : s.orbit;
+  stage.cameraTarget = narrow ? s.nTarget : s.target;
+  stage.fieldOfView = narrow ? (s.nFov || s.fov) : s.fov;
+  document.body.dataset.roll = s.roll;
+  document.getElementById("rollChip").textContent = s.chip;
+  ALL_SPOTS.forEach((id) => {
+    const el = stage.querySelector(`[slot="hotspot-${id}"]`);
+    if (el) el.classList.toggle("spot-on", s.spots.includes(id));
+  });
+}
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) direct(e.target.dataset.state);
+  });
+}, { threshold: 0.55 });
+document.querySelectorAll(".chapter").forEach((el) => io.observe(el));
+narrowMQ.addEventListener("change", () => direct(currentState));
+
+if (REDUCED) stage.setAttribute("interpolation-decay", "20");
+
+/* ---------- load + AR status ---------- */
+stage.addEventListener("progress", (e) => {
+  document.getElementById("loadFill").style.width = (e.detail.totalProgress * 100) + "%";
+});
+stage.addEventListener("load", () => {
+  document.body.classList.add("is-loaded");
+  const note = document.getElementById("arNote");
+  if (stage.canActivateAR) {
+    note.textContent = "AR is ready on this device — tap the button on the stage.";
+    note.classList.add("ar-yes");
+  } else if (location.protocol === "file:") {
+    note.innerHTML = "This copy was opened from disk, so AR can't start (it " +
+      "needs a phone over HTTPS). Host this folder anywhere — GitHub Pages " +
+      "works — then open it on an Android phone. The 3D above is still the " +
+      "full file: drag it.";
+  } else {
+    note.innerHTML = "No AR on this device — open this same address on an " +
+      "Android phone (Chrome) and the button appears. The 3D above is still " +
+      "the full file: drag it.";
+  }
+  window.__loaded = true;
+});
+stage.addEventListener("error", (e) => { window.__mvError = e.detail; });
+
+/* debug hooks for verification */
+window.__state = () => ({
+  state: currentState,
+  roll: document.body.dataset.roll,
+  loaded: !!window.__loaded,
+  orbit: stage.getCameraOrbit ? (() => { const o = stage.getCameraOrbit(); return [o.theta, o.phi, o.radius].map((v) => +v.toFixed(3)); })() : null,
+  canAR: !!stage.canActivateAR,
+  dims: stage.getDimensions ? (() => { const d = stage.getDimensions(); return [d.x, d.y, d.z].map((v) => +(v * 1000).toFixed(0)); })() : null,
+});
+</script>
+</body>
+</html>

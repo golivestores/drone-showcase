@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groundtruth — Walk the Site You Didn't Visit</title>
+<meta name="description" content="A real place, captured by drone and rebuilt as a photoreal Gaussian-splat twin you can walk through in your browser. We fly. You walk the result.">
+<meta name="theme-color" content="#0b1110">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z' fill='none' stroke='%23ffd23f' stroke-width='1.6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="twin" aria-hidden="true"></canvas>
+
+<!-- loading veil -->
+<div class="veil" id="veil">
+  <p class="veil-kicker mono">GROUNDTRUTH · SCAN 015</p>
+  <p class="veil-line">Rebuilding the site<span class="veil-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+  <p class="veil-note mono">31 MB · 1,026,508 GAUSSIAN SPLATS · STREAMED TO YOUR GPU</p>
+</div>
+
+<header class="topo-bar">
+  <a class="topo-mark" href="#top">GROUND<b>TRUTH</b></a>
+  <span class="topo-scan mono">SCAN 015 · RAIL DEPOT · 1,026,508 SPLATS</span>
+  <a class="btn-mark" href="#book">Scan my site</a>
+</header>
+
+<div class="hud mono" aria-hidden="true">
+  <span><i>FORMAT</i><b>3D GAUSSIAN SPLAT</b></span>
+  <span><i>SPLATS</i><b>1,026,508</b></span>
+  <span><i>VIEWER</i><b>YOUR BROWSER</b></span>
+</div>
+
+<main id="top">
+
+  <!-- ============ ARRIVAL ============ -->
+  <section class="stop" id="arrive">
+    <div class="plate" data-show>
+      <p class="kicker mono">A REAL PLACE · NOT A RENDER</p>
+      <h1 class="h1">Walk the site<br>you didn't <em>visit.</em></h1>
+      <p class="lede">
+        This rail depot exists. It was photographed once, rebuilt as a
+        million-splat Gaussian capture, and is now streaming to your GPU —
+        no mesh, no textures. Your version of this page is your own site,
+        scanned by our drones. Scroll to walk it.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ STOP 2 · GROUND LEVEL ============ -->
+  <section class="stop stop-right" id="ground">
+    <div class="plate" data-show>
+      <p class="kicker mono">STOP 02 · GROUND LEVEL</p>
+      <h2 class="h2">Stand where<br>your crew would</h2>
+      <p class="lede">
+        Drop to eye height anywhere on the scan. Check sight lines, access,
+        laydown space — before anyone drives three hours to find out.
+      </p>
+      <p class="foot mono">EYE-HEIGHT VIEWS · ANY POINT · ANY TIME</p>
+    </div>
+  </section>
+
+  <!-- ============ STOP 3 · THE RECORD ============ -->
+  <section class="stop" id="record">
+    <div class="plate" data-show>
+      <p class="kicker mono">STOP 03 · THE RECORD</p>
+      <h2 class="h2">Every stone is<br>a measurement</h2>
+      <p class="lede">
+        This twin is survey-grade: distances, volumes and slopes read
+        straight off the model. Fly the site monthly and the record becomes
+        a time-lapse of your ground.
+      </p>
+      <p class="foot mono">±2 CM · VOLUMES · CUT/FILL · CHANGE OVER TIME</p>
+    </div>
+  </section>
+
+  <!-- ============ BOOK ============ -->
+  <section class="stop stop-center" id="book">
+    <p class="kicker mono" data-show>SCAN 015 COULD BE YOURS</p>
+    <h2 class="h1 h1-center" data-show>We fly.<br>You walk<br><em>the result.</em></h2>
+    <p class="lede lede-center" data-show>
+      One flight over your site. A link like this one in your inbox the
+      next morning — share it with anyone who has a browser.
+    </p>
+    <a class="btn-mark btn-big" href="mailto:fly@groundtruth.aero" data-show>Scan my site</a>
+    <p class="foot mono" data-show>FLY@GROUNDTRUTH.AERO · SCANS DELIVERED NEXT MORNING</p>
+  </section>
+
+  <footer class="topo-foot mono">
+    <span>GROUNDTRUTH · SCAN 014</span>
+    <span>3D GAUSSIAN SPLATTING · SPARK / THREE.JS</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.1.0/spark.module.js"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   GROUNDTRUTH — scan 014
+   3D Gaussian Splatting walkthrough · Spark + three.js + GSAP
+   ============================================================ */
+import * as THREE from "three";
+import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+
+const STATIC = new URLSearchParams(location.search).has("static");
+const REDUCED = STATIC || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = window.innerWidth < 768;
+
+const gsap = window.gsap;
+const ScrollTrigger = window.ScrollTrigger;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- DOM reveals ---------- */
+if (REDUCED) {
+  gsap.set("[data-show]", { opacity: 1 });
+} else {
+  gsap.set("[data-show]", { opacity: 0, y: 24 });
+  gsap.utils.toArray("[data-show]").forEach((el) => {
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: 1.0, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 84%" },
+    });
+  });
+}
+
+/* ============================================================
+   Scene
+   ============================================================ */
+const canvas = document.getElementById("twin");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, NARROW ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1110);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.01, 200);
+
+/* Spark's renderer node performs the splat sorting/compositing */
+const spark = new SparkRenderer({ renderer });
+scene.add(spark);
+
+/* SCAN 015: a real rail depot, 1,026,508 splats (Tanks & Temples "train") */
+const splat = new SplatMesh({ url: "https://huggingface.co/cakewalk/splat-data/resolve/main/train.splat" });
+/* .splat convention is y-down (flip about X), and COLMAP captures sit
+   tilted about an arbitrary axis — level both pitch and roll */
+splat.rotation.set(Math.PI - 0.15, 0, -0.2);
+scene.add(splat);
+
+/* ---------- camera stops (tuned per scene) ---------- */
+/* medium shots only — the glide path must never pass close to the
+   subject, or the in-between frames read as chaos */
+const STOPS = {
+  arrive: { px: 0.4, py: 1.3, pz: -0.6, tx: 0, ty: 0.8, tz: 6 },
+  ground: { px: 2.2, py: 1.0, pz: 0.4, tx: -0.3, ty: 0.8, tz: 5.4 },
+  record: { px: 2.8, py: 1.4, pz: 1.2, tx: -0.5, ty: 0.7, tz: 5 },
+  book:   { px: 1.8, py: 2.6, pz: -0.2, tx: -0.2, ty: 0.4, tz: 5 },
+};
+
+const cam = { ...STOPS.arrive };
+
+function goTo(name, dur = 2.6) {
+  gsap.to(cam, { ...STOPS[name], duration: dur, ease: "power2.inOut", overwrite: "auto" });
+}
+
+if (!REDUCED) {
+  [["#arrive", "arrive"], ["#ground", "ground"], ["#record", "record"], ["#book", "book"]]
+    .forEach(([sel, name]) => {
+      ScrollTrigger.create({
+        trigger: sel,
+        start: "top 55%",
+        end: "bottom 55%",
+        onEnter: () => goTo(name),
+        onEnterBack: () => goTo(name),
+      });
+    });
+}
+
+/* debug hook for composition work: __cam(px,py,pz, tx,ty,tz) */
+window.__cam = (px, py, pz, tx, ty, tz) => {
+  Object.assign(cam, { px, py, pz, tx, ty, tz });
+};
+window.__splat = splat;
+
+/* ---------- mouse drift ---------- */
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+if (!REDUCED) {
+  window.addEventListener("pointermove", (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  });
+}
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  mouse.x += (mouse.tx - mouse.x) * 0.04;
+  mouse.y += (mouse.ty - mouse.y) * 0.04;
+
+  const breathe = REDUCED ? 0 : Math.sin(t * 0.4) * 0.06;
+  camera.position.set(
+    cam.px + mouse.x * 0.18,
+    cam.py + breathe + mouse.y * -0.1,
+    cam.pz
+  );
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+
+  renderer.render(scene, camera);
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ---------- veil lifts when the splat is ready ---------- */
+(async () => {
+  try {
+    if (splat.initialized) await splat.initialized;
+    else await new Promise((r) => setTimeout(r, 4000));
+  } catch (e) { /* show the page regardless */ }
+  await new Promise((r) => setTimeout(r, 400));
+  const veil = document.getElementById("veil");
+  gsap.to(veil, {
+    opacity: 0, duration: REDUCED ? 0 : 0.9, ease: "power2.out",
+    onComplete: () => { veil.style.display = "none"; },
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coachwork Aero — Commission No. 0481</title>
+<meta name="description" content="Coachbuilt drones, specified by you. Choose the shell, the accents, the finish — then have your initials lasered into the canopy.">
+<meta name="theme-color" content="#15281f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%23c9a86a' stroke-width='2'/><circle cx='12' cy='12' r='3' fill='%23c9a86a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Archivo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="crest">
+  <span class="crest-mark">Coachwork <em>Aero</em></span>
+  <span class="crest-line"></span>
+  <span class="crest-sub">EST. 2019 · AIRFRAMES BUILT TO ORDER</span>
+  <span class="crest-no">COMMISSION Nº 0481</span>
+</header>
+
+<main class="workshop">
+
+  <!-- ============ STAGE ============ -->
+  <section class="stage-wrap" aria-label="Live model of your commission">
+    <canvas id="stage"></canvas>
+    <div class="stage-foot">
+      <p class="stage-hint">Drag to turn the aircraft</p>
+      <p class="stage-spec" id="specCode">CW-0481 · NAV · SLV · MATTE</p>
+    </div>
+  </section>
+
+  <!-- ============ COMMISSION SHEET ============ -->
+  <section class="sheet" aria-label="Commission sheet">
+    <div class="sheet-head">
+      <h1 class="sheet-title">Specify <em>yours.</em></h1>
+      <p class="sheet-lede">Every airframe leaves the workshop one of one. Four
+      decisions below; the ledger keeps the arithmetic honest.</p>
+    </div>
+
+    <!-- SHELL -->
+    <fieldset class="opt" id="optShell">
+      <legend class="opt-name">I. The shell</legend>
+      <div class="swatches" role="radiogroup" aria-label="Shell colour">
+        <button class="swatch is-active" data-shell="navy"   style="--c:#2a3a55" aria-label="Fleet Navy, included"><i></i></button>
+        <button class="swatch" data-shell="porcelain"        style="--c:#e8e6e0" aria-label="Porcelain, 140 dollars"><i></i></button>
+        <button class="swatch" data-shell="ember"            style="--c:#c24e2e" aria-label="Signal Ember, 140 dollars"><i></i></button>
+        <button class="swatch" data-shell="sage"             style="--c:#6f7d60" aria-label="Sage Field, 140 dollars"><i></i></button>
+        <button class="swatch" data-shell="graphite"         style="--c:#2b2b2e" aria-label="Graphite, 140 dollars"><i></i></button>
+      </div>
+      <p class="opt-note" id="shellNote">Fleet Navy — included</p>
+    </fieldset>
+
+    <!-- ACCENTS -->
+    <fieldset class="opt" id="optAccent">
+      <legend class="opt-name">II. The metalwork</legend>
+      <div class="swatches" role="radiogroup" aria-label="Accent metal">
+        <button class="swatch is-active" data-accent="silver" style="--c:#c8ccd2" aria-label="Mill Silver, included"><i></i></button>
+        <button class="swatch" data-accent="graphite"         style="--c:#3f4248" aria-label="Gun Graphite, 90 dollars"><i></i></button>
+        <button class="swatch" data-accent="brass"            style="--c:#c9a86a" aria-label="Workshop Brass, 90 dollars"><i></i></button>
+      </div>
+      <p class="opt-note" id="accentNote">Mill Silver — included</p>
+    </fieldset>
+
+    <!-- FINISH -->
+    <fieldset class="opt" id="optFinish">
+      <legend class="opt-name">III. The finish</legend>
+      <div class="seg" role="radiogroup" aria-label="Paint finish">
+        <button class="seg-btn is-active" data-finish="matte">Hand-rubbed matte<small>included</small></button>
+        <button class="seg-btn" data-finish="gloss">Deep gloss<small>+ $60</small></button>
+      </div>
+    </fieldset>
+
+    <!-- ENGRAVING -->
+    <fieldset class="opt" id="optEngrave">
+      <legend class="opt-name">IV. The engraving</legend>
+      <label class="engrave-label" for="engraveInput">Lasered into the canopy, 14 characters of your choosing — + $45</label>
+      <input class="engrave-input" id="engraveInput" type="text" maxlength="14"
+             placeholder="e.g.  M. REYES · 07" autocomplete="off" spellcheck="false">
+    </fieldset>
+
+    <!-- LEDGER -->
+    <div class="ledger" aria-live="polite">
+      <h2 class="ledger-head">The ledger</h2>
+      <dl class="ledger-lines" id="ledgerLines"></dl>
+      <div class="ledger-total">
+        <span>Total, as specified</span>
+        <strong id="ledgerTotal">$3,850</strong>
+      </div>
+      <a class="ledger-cta" id="reserveBtn" href="mailto:commissions@coachwork.aero?subject=Commission%20No.%200481">Reserve this build</a>
+      <p class="ledger-fine">A commission holds your slot for 14 days. Nothing is
+      painted until you say so.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="base">
+  <span>COACHWORK AERO · COMMISSIONS DEPT.</span>
+  <span>RUNTIME MATERIALS · CANVAS LASER TEXTURE</span>
+  <span>© 2026</span>
+</footer>
+
+<script src="model.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   COACHWORK AERO — live commission configurator
+   runtime material editing · canvas laser texture · price state
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- price book ---------- */
+const BASE = 3850;
+const PRICES = { shell: 140, accent: 90, gloss: 60, engrave: 45 };
+const SHELLS = {
+  navy:      { hex: 0x2a3a55, label: "Fleet Navy",     stock: true },
+  porcelain: { hex: 0xe8e6e0, label: "Porcelain",      stock: false },
+  ember:     { hex: 0xc24e2e, label: "Signal Ember",   stock: false },
+  sage:      { hex: 0x6f7d60, label: "Sage Field",     stock: false },
+  graphite:  { hex: 0x2b2b2e, label: "Graphite",       stock: false },
+};
+const ACCENTS = {
+  silver:   { hex: 0xc8ccd2, label: "Mill Silver",    rough: 0.35, stock: true },
+  graphite: { hex: 0x3f4248, label: "Gun Graphite",   rough: 0.5,  stock: false },
+  brass:    { hex: 0xc9a86a, label: "Workshop Brass", rough: 0.3,  stock: false },
+};
+const cfg = { shell: "navy", accent: "silver", finish: "matte", text: "" };
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("stage");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16291f);
+scene.fog = new THREE.Fog(0x16291f, 1.6, 4.2);
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 10);
+camera.position.set(0.42, 0.22, 0.55);
+camera.lookAt(0, 0.05, 0);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+scene.add(new THREE.AmbientLight(0xf5ecd8, 0.2));
+const key = new THREE.DirectionalLight(0xfff1d6, 2.6);
+key.position.set(0.8, 1.4, 0.6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -0.5; key.shadow.camera.right = 0.5;
+key.shadow.camera.top = 0.5; key.shadow.camera.bottom = -0.5;
+key.shadow.camera.far = 4;
+key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xc9a86a, 0.9);
+rim.position.set(-0.9, 0.5, -0.7);
+scene.add(rim);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(3, 48),
+  new THREE.MeshStandardMaterial({ color: 0x122218, roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* dais — a quiet brass ring under the aircraft */
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(0.21, 0.215, 96),
+  new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.4, metalness: 0.8 })
+);
+ring.rotation.x = -Math.PI / 2;
+ring.position.y = 0.0015;
+scene.add(ring);
+
+/* ============================================================
+   Model — baked glTF from model.js (level, 1:1 meters, on y=0)
+   ============================================================ */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+
+const rig = new THREE.Group();
+rig.add(gltf.scene);
+scene.add(rig); /* the loop floats it to y=0.012; decals are projected at y=0 */
+
+/* ---------- material groups ---------- */
+let shellMat = null, accentMat = null;
+const bladeMeshes = [], shellMeshes = [];
+const box = new THREE.Box3();
+gltf.scene.updateMatrixWorld(true);
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  o.castShadow = true;
+  o.receiveShadow = true;
+  const m = o.material;
+  if (m.name.startsWith("black")) {
+    box.setFromObject(o);
+    const s = box.getSize(new THREE.Vector3());
+    const flat = s.y < 0.18 * Math.max(s.x, s.z) && Math.max(s.x, s.z) > 0.05;
+    if (flat) bladeMeshes.push(o);
+    else { shellMeshes.push(o); if (!shellMat) shellMat = m; }
+  } else if (m.name.startsWith("silver")) {
+    if (!accentMat) accentMat = m;
+  }
+});
+/* shell meshes share one material; blades get their own fixed graphite */
+const bladeMat = shellMat.clone();
+bladeMat.color.set(0x232327);
+bladeMat.roughness = 0.6;
+bladeMeshes.forEach((o) => { o.material = bladeMat; });
+shellMeshes.forEach((o) => { o.material = shellMat; });
+
+const baseShellRough = 0.55;
+shellMat.roughness = baseShellRough;
+
+/* ============================================================
+   Engraving — canvas texture lasered onto the canopy
+   ============================================================ */
+const engCanvas = document.createElement("canvas");
+engCanvas.width = 1024; engCanvas.height = 256;
+const engCtx = engCanvas.getContext("2d");
+const engTex = new THREE.CanvasTexture(engCanvas);
+engTex.colorSpace = THREE.SRGBColorSpace;
+engTex.anisotropy = 8;
+
+function drawEngraving(text) {
+  engCtx.clearRect(0, 0, 1024, 256);
+  if (!text) { engTex.needsUpdate = true; return; }
+  let px = 116;
+  engCtx.font = `italic 500 ${px}px Fraunces, Georgia, serif`;
+  const w = engCtx.measureText(text).width;
+  if (w > 920) {
+    px = Math.floor(px * 920 / w);
+    engCtx.font = `italic 500 ${px}px Fraunces, Georgia, serif`;
+  }
+  engCtx.textAlign = "center";
+  engCtx.textBaseline = "middle";
+  /* lasered: a pale cut with a darker bite under it */
+  engCtx.fillStyle = "rgba(20,16,8,0.55)";
+  engCtx.fillText(text, 514, 136);
+  engCtx.fillStyle = "rgba(244,232,206,0.92)";
+  engCtx.fillText(text, 512, 130);
+  engTex.needsUpdate = true;
+}
+
+/* find the canopy (raycast straight down onto the shell), then project
+   the text as a decal so it follows the curved surface */
+let plaque = null;
+{
+  scene.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(new THREE.Vector3(0, 0.6, -0.012), new THREE.Vector3(0, -1, 0));
+  const hits = ray.intersectObjects(shellMeshes);
+  if (hits.length) {
+    const h = hits[0];
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    const aim = new THREE.Object3D();
+    aim.position.copy(h.point);
+    aim.lookAt(h.point.clone().add(n));
+    aim.rotateZ(Math.PI); /* read nose-to-tail */
+    const geo = new DecalGeometry(h.object, h.point, aim.rotation,
+      new THREE.Vector3(0.104, 0.026, 0.05));
+    plaque = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      map: engTex, transparent: true, roughness: 0.45,
+      depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+    }));
+    plaque.visible = false;
+    gltf.scene.add(plaque);
+    window.__plaqueAt = h.point.toArray().map((v) => +v.toFixed(4));
+  }
+}
+
+/* verification hook: park the camera overhead to inspect the engraving */
+window.__inspectTop = () => {
+  camera.position.set(0.02, 0.5, 0.1);
+  camera.lookAt(0, 0.05, 0);
+  rig.rotation.y = 0;
+};
+
+/* ============================================================
+   Config state → materials, ledger, price
+   ============================================================ */
+const fmt = (n) => "$" + n.toLocaleString("en-US");
+
+function apply() {
+  const sh = SHELLS[cfg.shell];
+  const ac = ACCENTS[cfg.accent];
+  shellMat.color.set(sh.hex);
+  shellMat.roughness = cfg.finish === "gloss" ? 0.18 : baseShellRough;
+  shellMat.envMapIntensity = cfg.finish === "gloss" ? 1.4 : 1.0;
+  accentMat.color.set(ac.hex);
+  accentMat.roughness = ac.rough;
+  if (plaque) plaque.visible = cfg.text.length > 0;
+  drawEngraving(cfg.text);
+
+  /* notes under the option groups */
+  $("shellNote").textContent = sh.label + (sh.stock ? " — included" : " — + " + fmt(PRICES.shell));
+  $("accentNote").textContent = ac.label + (ac.stock ? " — included" : " — + " + fmt(PRICES.accent));
+
+  /* ledger */
+  const lines = [["Airframe, coachbuilt", BASE]];
+  if (!sh.stock) lines.push(["Shell — " + sh.label, PRICES.shell]);
+  if (!ac.stock) lines.push(["Metalwork — " + ac.label, PRICES.accent]);
+  if (cfg.finish === "gloss") lines.push(["Deep gloss finish", PRICES.gloss]);
+  if (cfg.text) lines.push(["Engraving — “" + cfg.text + "”", PRICES.engrave]);
+  $("ledgerLines").innerHTML = lines
+    .map(([k, v]) => `<div class="line"><dt>${k}</dt><dd>${fmt(v)}</dd></div>`)
+    .join("");
+  const total = lines.reduce((a, [, v]) => a + v, 0);
+  $("ledgerTotal").textContent = fmt(total);
+
+  /* spec code under the stage */
+  $("specCode").textContent = [
+    "CW-0481",
+    cfg.shell.slice(0, 3).toUpperCase(),
+    cfg.accent.slice(0, 3).toUpperCase(),
+    cfg.finish.toUpperCase(),
+    cfg.text ? "ENGR" : null,
+  ].filter(Boolean).join(" · ");
+
+  window.__cfg = {
+    ...cfg, total,
+    shellHex: shellMat.color.getHexString(),
+    accentHex: accentMat.color.getHexString(),
+    shellRough: shellMat.roughness,
+    plaque: !!(plaque && plaque.visible),
+    blades: bladeMeshes.length,
+    shellParts: shellMeshes.length,
+  };
+}
+
+/* ---------- wire the sheet ---------- */
+document.querySelectorAll("[data-shell]").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-shell]").forEach((x) => x.classList.toggle("is-active", x === b));
+    cfg.shell = b.dataset.shell;
+    apply();
+  }));
+document.querySelectorAll("[data-accent]").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-accent]").forEach((x) => x.classList.toggle("is-active", x === b));
+    cfg.accent = b.dataset.accent;
+    apply();
+  }));
+document.querySelectorAll("[data-finish]").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("[data-finish]").forEach((x) => x.classList.toggle("is-active", x === b));
+    cfg.finish = b.dataset.finish;
+    apply();
+  }));
+$("engraveInput").addEventListener("input", (e) => {
+  cfg.text = e.target.value.toUpperCase().slice(0, 14);
+  apply();
+});
+
+/* redraw engraving once the serif webfont lands */
+document.fonts.ready.then(() => drawEngraving(cfg.text));
+
+/* ============================================================
+   Turntable — slow idle, drag to steer
+   ============================================================ */
+let vel = REDUCED ? 0 : 0.16;
+let dragging = false, lastX = 0;
+canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  lastX = e.clientX;
+  rig.rotation.y += dx * 0.008;
+  vel = dx * 0.25;
+});
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  resize();
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (!dragging) {
+    const idle = REDUCED ? 0 : 0.16;
+    vel += (idle - vel) * Math.min(1, dt * 1.4);
+    rig.rotation.y += vel * dt;
+  }
+  rig.position.y = 0.012 + (REDUCED ? 0 : Math.sin(clock.elapsedTime * 0.9) * 0.003);
+  renderer.render(scene, camera);
+});
+
+apply();
+window.__loaded = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vesper Aero — The Night Shift Flies Itself</title>
+<meta name="description" content="Vesper Aero operates autonomous drone fleets that inspect, deliver and map while your teams sleep. Launched at dusk, docked by dawn.">
+<meta name="theme-color" content="#08070f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23ffae34' d='M12 1l2.4 7.6L22 11l-7.6 2.4L12 21l-2.4-7.6L2 11l7.6-2.4z'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#top" aria-label="Vesper Aero home">
+    <span class="nav-logo-star" aria-hidden="true">✦</span> VESPER&nbsp;AERO
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#missions">Missions</a>
+    <a href="#telemetry">Telemetry</a>
+    <a href="#fleet">Fleet</a>
+    <a href="#network">Network</a>
+  </nav>
+  <a class="btn btn-primary nav-cta" href="#contact">Book a demo</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <a href="#missions">Missions</a>
+  <a href="#telemetry">Telemetry</a>
+  <a href="#fleet">Fleet</a>
+  <a href="#network">Network</a>
+  <a href="#contact" class="mobile-menu-cta">Book a demo</a>
+</div>
+
+<aside class="alt-rail" aria-hidden="true">
+  <span class="alt-label">ALT</span>
+  <div class="alt-track"><div class="alt-dot" id="altDot"></div></div>
+  <span class="alt-value"><span id="altValue">0000</span> M</span>
+</aside>
+
+<main class="page" id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <p class="hero-eyebrow mono" data-intro>AUTONOMOUS FLEET OPERATIONS · FAA PART 135 CERTIFIED</p>
+    <h1 class="hero-title">
+      <span class="h1-line"><span class="h1-inner" data-intro-line>The night shift</span></span>
+      <span class="h1-line"><span class="h1-inner h1-accent" data-intro-line>flies itself</span></span>
+    </h1>
+    <p class="hero-sub" data-intro>
+      Vesper Aero runs autonomous drone fleets that inspect, deliver and map while
+      your teams sleep — launched at dusk, docked by dawn, reports on your desk at 07:00.
+    </p>
+    <div class="hero-ctas" data-intro>
+      <a class="btn btn-primary" href="#contact">Book a flight demo</a>
+      <a class="btn btn-ghost" href="#fleet">Meet the ships →</a>
+    </div>
+
+    <div class="hero-hud mono" data-intro>
+      <div class="hud-item"><span class="hud-label">ALT</span><span class="hud-value">412 M</span></div>
+      <div class="hud-item"><span class="hud-label">VEL</span><span class="hud-value">14.2 M/S</span></div>
+      <div class="hud-item"><span class="hud-label">LINK</span><span class="hud-value hud-ok">SAT-LOCK</span></div>
+      <div class="hud-item"><span class="hud-label">ALOFT</span><span class="hud-value">38 SHIPS</span></div>
+    </div>
+
+    <div class="hero-scroll mono" data-intro>SCROLL TO ASCEND <span class="hero-scroll-arrow">↓</span></div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track mono" id="marqueeTrack">
+      <span>ENERGY GRIDS <i>✦</i> RAIL CORRIDORS <i>✦</i> PORT AUTHORITIES <i>✦</i> WIND FARMS <i>✦</i> PIPELINES <i>✦</i> AGRICULTURE <i>✦</i> SEARCH &amp; RESCUE <i>✦</i> CONSTRUCTION <i>✦</i> </span><span>ENERGY GRIDS <i>✦</i> RAIL CORRIDORS <i>✦</i> PORT AUTHORITIES <i>✦</i> WIND FARMS <i>✦</i> PIPELINES <i>✦</i> AGRICULTURE <i>✦</i> SEARCH &amp; RESCUE <i>✦</i> CONSTRUCTION <i>✦</i> </span>
+    </div>
+  </div>
+
+  <!-- ============ MISSIONS ============ -->
+  <section class="section" id="missions">
+    <div class="container">
+      <p class="eyebrow mono" data-reveal>MISSIONS</p>
+      <h2 class="section-title" data-reveal>What the fleet does<br>after dark</h2>
+      <div class="missions-grid">
+        <article class="card" data-reveal>
+          <p class="card-code mono">OP/INSPECT</p>
+          <h3 class="card-title">Infrastructure inspection</h3>
+          <p class="card-body">Thermal and LiDAR passes over grids, turbines and pipelines. Defects flagged to the bolt — before they become outages.</p>
+          <p class="card-spec mono">4 CM RESOLUTION · THERMAL + LIDAR · NIGHTLY CADENCE</p>
+        </article>
+        <article class="card" data-reveal>
+          <p class="card-code mono">OP/RELAY</p>
+          <h3 class="card-title">Middle-mile logistics</h3>
+          <p class="card-body">Critical parts and medical payloads moved point-to-point on fixed star routes. No roads, no traffic, no waiting.</p>
+          <p class="card-spec mono">18 KG PAYLOAD · 120 KM RANGE · 22 MIN AVG RESPONSE</p>
+        </article>
+        <article class="card" data-reveal>
+          <p class="card-code mono">OP/SURVEY</p>
+          <h3 class="card-title">Mapping &amp; survey</h3>
+          <p class="card-body">Centimetre-grade terrain models rebuilt every night. Watch your site change like time-lapse.</p>
+          <p class="card-spec mono">2 CM GSD · PHOTOGRAMMETRY · 30 KM² PER SORTIE</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TELEMETRY / STATS ============ -->
+  <section class="section section-line" id="telemetry">
+    <div class="container">
+      <p class="eyebrow mono" data-reveal>TELEMETRY · LIVE</p>
+      <div class="stats-grid">
+        <div class="stat" data-reveal>
+          <p class="stat-value"><span data-count data-to="1.4" data-decimals="1">0</span><span class="stat-unit">M</span></p>
+          <p class="stat-label mono">AUTONOMOUS KM FLOWN</p>
+        </div>
+        <div class="stat" data-reveal>
+          <p class="stat-value"><span data-count data-to="99.97" data-decimals="2">0</span><span class="stat-unit">%</span></p>
+          <p class="stat-label mono">SORTIE COMPLETION</p>
+        </div>
+        <div class="stat" data-reveal>
+          <p class="stat-value"><span data-count data-to="38">0</span></p>
+          <p class="stat-label mono">SHIPS ALOFT RIGHT NOW</p>
+        </div>
+        <div class="stat" data-reveal>
+          <p class="stat-value"><span data-count data-to="214">0</span></p>
+          <p class="stat-label mono">DOCK STATIONS DEPLOYED</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLEET ============ -->
+  <section class="section" id="fleet">
+    <div class="container">
+      <p class="eyebrow mono" data-reveal>FLEET</p>
+      <h2 class="section-title" data-reveal>Ships of the line</h2>
+      <p class="section-sub" data-reveal>Every ship in the fleet is named for the star it navigates by. Each docks, charges and relaunches itself.</p>
+      <div class="fleet-grid">
+        <article class="card ship" data-reveal>
+          <div class="ship-head">
+            <h3 class="ship-name">VS-1 ALTAIR</h3>
+            <p class="ship-class mono">SCOUT CLASS</p>
+          </div>
+          <p class="card-body">Rapid-response inspection. First on scene, eyes on target in minutes.</p>
+          <dl class="ship-specs mono">
+            <div><dt>ENDURANCE</dt><dd>55 MIN</dd></div>
+            <div><dt>CRUISE</dt><dd>18 M/S</dd></div>
+            <div><dt>SENSORS</dt><dd>THERMAL · LIDAR · RGB</dd></div>
+            <div><dt>CEILING</dt><dd>4,500 M</dd></div>
+          </dl>
+        </article>
+        <article class="card ship" data-reveal>
+          <div class="ship-head">
+            <h3 class="ship-name">VS-2 RIGEL</h3>
+            <p class="ship-class mono">FREIGHTER CLASS</p>
+          </div>
+          <p class="card-body">Heavy-lift logistics on fixed corridors, in weather that grounds lesser craft.</p>
+          <dl class="ship-specs mono">
+            <div><dt>PAYLOAD</dt><dd>18 KG</dd></div>
+            <div><dt>RANGE</dt><dd>120 KM</dd></div>
+            <div><dt>WEATHER</dt><dd>IP54 · 14 M/S GUSTS</dd></div>
+            <div><dt>NAV</dt><dd>RTK + VISUAL</dd></div>
+          </dl>
+        </article>
+        <article class="card ship" data-reveal>
+          <div class="ship-head">
+            <h3 class="ship-name">VS-3 POLARIS</h3>
+            <p class="ship-class mono">CARTOGRAPHER CLASS</p>
+          </div>
+          <p class="card-body">Long-endurance VTOL fixed-wing. Maps a port district in a single sortie.</p>
+          <dl class="ship-specs mono">
+            <div><dt>ENDURANCE</dt><dd>6.5 H</dd></div>
+            <div><dt>GSD</dt><dd>2 CM</dd></div>
+            <div><dt>COVERAGE</dt><dd>30 KM² / SORTIE</dd></div>
+            <div><dt>LAUNCH</dt><dd>VTOL · AUTODOCK</dd></div>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NETWORK ============ -->
+  <section class="section section-line" id="network">
+    <div class="container">
+      <p class="eyebrow mono" data-reveal>NETWORK</p>
+      <h2 class="section-title" data-reveal>One constellation,<br>every site</h2>
+      <p class="section-sub" data-reveal>
+        Dock stations form a mesh across your territory. Ships hop between them like
+        stars in a constellation — any payload, any sensor, anywhere on the map within
+        22 minutes.
+      </p>
+      <div class="constellation-wrap" data-reveal>
+        <svg class="constellation" viewBox="0 0 900 420" role="img" aria-label="Network map of connected dock stations">
+          <g class="constellation-lines">
+            <path data-draw d="M80 300 L430 250"/>
+            <path data-draw d="M240 120 L430 250"/>
+            <path data-draw d="M620 90 L430 250"/>
+            <path data-draw d="M790 210 L430 250"/>
+            <path data-draw d="M560 350 L430 250"/>
+            <path data-draw d="M240 120 L620 90"/>
+            <path data-draw d="M790 210 L560 350"/>
+            <path data-draw d="M80 300 L240 120"/>
+          </g>
+          <g class="constellation-nodes">
+            <circle cx="80" cy="300" r="4"/><circle class="pulse" cx="80" cy="300" r="10"/>
+            <circle cx="240" cy="120" r="4"/><circle class="pulse" cx="240" cy="120" r="10"/>
+            <circle cx="430" cy="250" r="6"/><circle class="pulse hub" cx="430" cy="250" r="14"/>
+            <circle cx="620" cy="90" r="4"/><circle class="pulse" cx="620" cy="90" r="10"/>
+            <circle cx="790" cy="210" r="4"/><circle class="pulse" cx="790" cy="210" r="10"/>
+            <circle cx="560" cy="350" r="4"/><circle class="pulse" cx="560" cy="350" r="10"/>
+          </g>
+          <g class="constellation-labels mono">
+            <text x="80" y="328">DOCK-01</text>
+            <text x="240" y="104">DOCK-02</text>
+            <text x="430" y="284">HUB-CENTRAL</text>
+            <text x="620" y="74">DOCK-03</text>
+            <text x="790" y="238">DOCK-04</text>
+            <text x="560" y="378">DOCK-05</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="section cta" id="contact">
+    <div class="container cta-inner">
+      <h2 class="cta-title" data-reveal>Put your operation<br><span class="h1-accent">on the night sky</span></h2>
+      <p class="section-sub" data-reveal>
+        A 30-minute flight demo over your own site. We bring the ship — you bring the
+        problem.
+      </p>
+      <div class="hero-ctas" data-reveal>
+        <a class="btn btn-primary" href="mailto:flights@vesperaero.com">Book a flight demo</a>
+      </div>
+      <p class="cta-note mono" data-reveal>RESPONSE WITHIN 24 H — USUALLY BEFORE SUNRISE</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand"><span class="nav-logo-star" aria-hidden="true">✦</span> VESPER AERO</p>
+      <p class="footer-meta mono">34.052°N 118.243°W · FAA PART 135 · EASA SAIL II</p>
+      <p class="footer-copy mono">© 2026 VESPER AERO INC.</p>
+    </div>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

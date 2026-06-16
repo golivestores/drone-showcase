@@ -1,0 +1,371 @@
+/* ============================================================
+   COACHWORK AERO — commission-workshop design system
+   racing green · cream · brass · serif ledger
+   ============================================================ */
+:root {
+  --green: #15281f;
+  --green-2: #1b3127;
+  --green-card: #1e362b;
+  --cream: #f2ebdd;
+  --cream-dim: #b4ab97;
+  --brass: #c9a86a;
+  --hairline: rgba(242, 235, 221, 0.14);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Archivo", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--green);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   Crest (header)
+   ============================================================ */
+.crest {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.3rem clamp(1.25rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.crest-mark {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.crest-mark em { font-style: italic; font-weight: 400; color: var(--brass); }
+
+.crest-line { flex: 1; height: 1px; background: var(--hairline); }
+
+.crest-sub, .crest-no {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--cream-dim);
+  white-space: nowrap;
+}
+
+.crest-no { color: var(--brass); }
+
+/* ============================================================
+   Workshop split: stage | sheet
+   ============================================================ */
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr);
+  min-height: calc(100vh - 73px);
+}
+
+/* ---------- stage ---------- */
+.stage-wrap {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: calc(100vh - 73px);
+  border-right: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+#stage:active { cursor: grabbing; }
+
+.stage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.9rem clamp(1.25rem, 3vw, 2rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.stage-hint {
+  font-size: 0.72rem;
+  font-style: italic;
+  font-family: var(--font-display);
+  color: var(--cream-dim);
+}
+
+.stage-spec {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--brass);
+}
+
+/* ---------- sheet ---------- */
+.sheet {
+  padding: clamp(1.8rem, 3.5vw, 3rem) clamp(1.4rem, 3vw, 2.6rem) 3rem;
+  max-width: 36rem;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.sheet-title em { font-style: italic; font-weight: 400; color: var(--brass); }
+
+.sheet-lede {
+  margin-top: 0.9rem;
+  color: var(--cream-dim);
+  font-size: 0.95rem;
+  max-width: 28rem;
+}
+
+/* ---------- option groups ---------- */
+.opt {
+  border: none;
+  border-top: 1px solid var(--hairline);
+  margin-top: 2rem;
+  padding-top: 1.6rem;
+}
+
+.opt-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--cream);
+  margin-bottom: 1rem;
+}
+
+.swatches { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+.swatch {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.2s;
+}
+
+.swatch i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+}
+
+.swatch:hover { transform: translateY(-2px); }
+
+.swatch.is-active { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass); }
+
+.opt-note {
+  margin-top: 0.8rem;
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- finish segmented ---------- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+
+.seg-btn {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.84rem;
+  color: var(--cream);
+  text-align: left;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s;
+}
+
+.seg-btn small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--cream-dim);
+}
+
+.seg-btn:hover { border-color: rgba(201, 168, 106, 0.5); }
+
+.seg-btn.is-active {
+  border-color: var(--brass);
+  background: rgba(201, 168, 106, 0.08);
+}
+
+.seg-btn.is-active small { color: var(--brass); }
+
+/* ---------- engraving ---------- */
+.engrave-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+  margin-bottom: 0.7rem;
+}
+
+.engrave-input {
+  width: 100%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.35rem;
+  color: var(--cream);
+  background: var(--green-2);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0.8rem 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.engrave-input::placeholder { color: rgba(180, 171, 151, 0.45); text-transform: none; }
+
+.engrave-input:focus { outline: none; border-color: var(--brass); }
+
+/* ---------- ledger ---------- */
+.ledger {
+  margin-top: 2.4rem;
+  background: var(--green-card);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 1.5rem 1.6rem 1.7rem;
+}
+
+.ledger-head {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--brass);
+  margin-bottom: 1rem;
+}
+
+.ledger-lines .line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.84rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px dashed rgba(242, 235, 221, 0.12);
+}
+
+.ledger-lines dt { color: var(--cream-dim); font-weight: 400; }
+.ledger-lines dd { font-variant-numeric: tabular-nums; }
+
+.ledger-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1rem;
+}
+
+.ledger-total span { font-size: 0.78rem; color: var(--cream-dim); }
+
+.ledger-total strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-cta {
+  display: block;
+  text-align: center;
+  margin-top: 1.3rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--green);
+  background: var(--brass);
+  border-radius: 999px;
+  padding: 0.95rem 1.5rem;
+  text-decoration: none;
+  transition: transform 0.2s, filter 0.2s;
+}
+
+.ledger-cta:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+.ledger-fine {
+  margin-top: 0.9rem;
+  font-size: 0.7rem;
+  color: var(--cream-dim);
+  text-align: center;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 1px solid var(--hairline);
+  padding: 1.4rem clamp(1.25rem, 4vw, 3rem) 2rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--cream-dim);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 900px) {
+  .crest { flex-wrap: wrap; gap: 0.6rem 1rem; }
+  .crest-sub { display: none; }
+  .crest-line { display: none; }
+  .crest-no { margin-left: auto; }
+
+  .workshop { grid-template-columns: 1fr; }
+
+  .stage-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 46vh;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--green);
+  }
+
+  .stage-foot { padding: 0.6rem 1.25rem; }
+
+  .sheet { max-width: 100%; padding-top: 1.6rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .swatch, .seg-btn, .ledger-cta { transition: none; }
+}

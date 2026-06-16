@@ -1,0 +1,284 @@
+/* ============================================================
+   MERIDIAN UAS — radiology bay design system
+   film black · bone white · scan cyan · DICOM chrome
+   ============================================================ */
+:root {
+  --film: #0a0e12;
+  --bone: #dde6ec;
+  --bone-dim: #7e8b96;
+  --scan: #5fd4e8;
+  --pass: #69d58c;
+  --hairline: rgba(221, 230, 236, 0.16);
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--film);
+  color: var(--bone);
+  font-family: var(--font-display);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--scan); outline-offset: 3px; }
+
+.mono { font-family: var(--font-mono); letter-spacing: 0.08em; }
+
+/* ============================================================
+   Scanner stage
+   ============================================================ */
+.scanner {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+#bay { display: block; width: 100%; height: 100%; }
+
+.track { height: 560vh; }
+
+/* ============================================================
+   HUD — DICOM chrome
+   ============================================================ */
+.hud { position: absolute; inset: 0; pointer-events: none; }
+
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem clamp(1.2rem, 3vw, 2.2rem);
+  font-size: 0.6rem;
+  color: var(--bone-dim);
+}
+
+.hud-sn { color: var(--scan); }
+
+.hud-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--hairline);
+}
+
+.hud-corner.tl { top: 3rem; left: 1.2rem; border-right: none; border-bottom: none; }
+.hud-corner.tr { top: 3rem; right: 1.2rem; border-left: none; border-bottom: none; }
+.hud-corner.bl { bottom: 3.4rem; left: 1.2rem; border-right: none; border-top: none; }
+.hud-corner.br { bottom: 3.4rem; right: 1.2rem; border-left: none; border-top: none; }
+
+.hud-axis {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.58rem;
+  color: var(--bone-dim);
+}
+
+.ax-nose { right: 1.6rem; }
+.ax-tail { left: 1.6rem; }
+
+.hud-hint {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  color: var(--scan);
+  transition: opacity 0.5s;
+}
+
+.hud-hint.is-off { opacity: 0; }
+
+/* ---------- readout rail ---------- */
+.rail {
+  position: absolute;
+  top: 5rem;
+  right: clamp(1.2rem, 3vw, 2.2rem);
+  width: 230px;
+  border: 1px solid var(--hairline);
+  background: rgba(10, 14, 18, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 0.9rem 1rem 1rem;
+  font-size: 0.6rem;
+}
+
+.rail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed rgba(221, 230, 236, 0.1);
+}
+
+.rail-row i { font-style: normal; color: var(--bone-dim); }
+.rail-row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.rail-graph { padding: 0.7rem 0 0.2rem; }
+.rail-graph i { font-style: normal; color: var(--bone-dim); font-size: 0.52rem; }
+
+#profile {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 0.5rem;
+}
+
+.rail-status { border-bottom: none; padding-top: 0.6rem; }
+.rail-status b { color: var(--scan); }
+.rail-status b.is-pass { color: var(--pass); }
+
+/* ---------- verdict stamp ---------- */
+.stamp {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1.3);
+  font-size: clamp(3.4rem, 9vw, 7rem);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--pass);
+  border: 6px solid var(--pass);
+  border-radius: 12px;
+  padding: 0.1em 0.4em 0.1em 0.6em;
+  opacity: 0;
+  transition: opacity 0.4s, transform 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.stamp.is-on {
+  opacity: 0.92;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+}
+
+/* ============================================================
+   Narrative cards
+   ============================================================ */
+.card {
+  position: absolute;
+  left: clamp(1.2rem, 4vw, 3.2rem);
+  bottom: clamp(2.6rem, 7vh, 5rem);
+  max-width: 25rem;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  pointer-events: none;
+}
+
+.card.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+.card-hero { max-width: 32rem; bottom: auto; top: 22%; }
+
+.eyebrow {
+  font-size: 0.6rem;
+  color: var(--scan);
+  margin-bottom: 0.9rem;
+}
+
+.eyebrow-pass { color: var(--pass); }
+
+.display {
+  font-weight: 700;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+}
+
+.title {
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  line-height: 1.08;
+  margin-bottom: 0.7rem;
+}
+
+.lede {
+  margin-top: 1.2rem;
+  color: var(--bone-dim);
+  font-size: 1.05rem;
+  max-width: 28rem;
+}
+
+.body-copy { color: var(--bone-dim); font-size: 0.95rem; }
+
+.cta {
+  display: inline-block;
+  margin-top: 1.2rem;
+  font-size: 0.68rem;
+  color: var(--pass);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(105, 213, 140, 0.5);
+  padding-bottom: 0.2rem;
+}
+
+.cta:hover { border-color: var(--pass); }
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.base {
+  position: relative;
+  z-index: 2;
+  background: var(--film);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 1px solid var(--hairline);
+  padding: 1.4rem clamp(1.2rem, 4vw, 3rem) 1.8rem;
+  font-size: 0.56rem;
+  color: var(--bone-dim);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  .hud-top { flex-direction: column; gap: 0.2rem; }
+
+  .hud-corner.tl, .hud-corner.tr { top: 4.6rem; }
+
+  .rail {
+    top: 6.4rem;
+    right: 1rem;
+    width: 160px;
+    padding: 0.55rem 0.65rem 0.65rem;
+    font-size: 0.52rem;
+  }
+
+  #profile { height: 32px; }
+
+  .card {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1.6rem;
+    max-width: 100%;
+  }
+
+  .card-hero { top: auto; bottom: 1.6rem; }
+
+  .lede { font-size: 0.95rem; }
+
+  .body-copy { font-size: 0.88rem; }
+
+  .ax-nose, .ax-tail { display: none; }
+
+  .stamp { top: 30%; }
+
+  .hud-hint { bottom: 0.5rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .card, .stamp, .hud-hint { transition: none; }
+}

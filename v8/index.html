@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Murmur Labs — One Million Wings</title>
+<meta name="description" content="A live GPU compute-shader flock. Every particle is simulated on your graphics card, sixty times a second. The swarm division of Murmur & Co.">
+<meta name="theme-color" content="#04080c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='8' cy='12' r='2' fill='%235ff2e0'/><circle cx='14' cy='8' r='1.4' fill='%235ff2e0'/><circle cx='16' cy='15' r='1' fill='%235ff2e0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="lab-bar">
+  <a class="lab-mark" href="#top">MURMUR <span class="lab-thin">LABS</span></a>
+  <span class="lab-sub mono">SWARM DIVISION OF MURMUR &amp; CO.</span>
+  <span class="engine mono" id="engineBadge">ENGINE: …</span>
+</header>
+
+<div class="hud mono" aria-hidden="true">
+  <span><i>AGENTS</i><b id="hudCount">0</b></span>
+  <span><i>RATE</i><b><span id="hudFps">--</span> HZ</b></span>
+  <span><i>COLLISIONS</i><b>0</b></span>
+</div>
+
+<main id="top">
+
+  <!-- ============ HERO · free murmuration ============ -->
+  <section class="frame hero" id="hero">
+    <p class="eyebrow mono" data-fade>EXPERIMENT 08 · LIVE ON YOUR GPU</p>
+    <h1 class="display" data-fade>One million<br><em>wings.</em></h1>
+    <p class="lede" data-fade>
+      This is not a video. Every point of light is an agent simulated by a
+      compute shader on your graphics card, sixty times a second.
+      Move your pointer through the flock.
+    </p>
+    <p class="cue mono" data-fade>SCROLL — THE SWARM WILL HOLD FORMATION ↓</p>
+  </section>
+
+  <!-- ============ FORMATION · torus ============ -->
+  <section class="frame" id="formation">
+    <div class="card" data-fade>
+      <p class="eyebrow mono">PHASE II · FORMATION</p>
+      <h2 class="title">Hold<br>formation</h2>
+      <p class="body">
+        One instruction, a million executions. This is how our fleets work a
+        pipeline or a perimeter: every aircraft holds its slot, and the slot
+        holds whatever shape the mission needs.
+      </p>
+      <p class="meta mono">COHESION ↑ · WANDER ↓ · 0 COLLISIONS</p>
+    </div>
+  </section>
+
+  <!-- ============ SWEEP · sphere shell ============ -->
+  <section class="frame frame-right" id="sweep">
+    <div class="card" data-fade>
+      <p class="eyebrow mono">PHASE III · ENVELOPMENT</p>
+      <h2 class="title">Surround<br>the problem</h2>
+      <p class="body">
+        A search grid, a sensor shell, a light show over a stadium — the
+        same swarm, a different target function. We change one number;
+        a million agents change their minds.
+      </p>
+      <ul class="apps mono">
+        <li>SEARCH &amp; RESCUE GRIDS</li>
+        <li>PERIMETER SENSING</li>
+        <li>NIGHT SKY DISPLAYS</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="frame frame-center" id="contact">
+    <p class="eyebrow mono" data-fade>PHASE IV · RELEASE</p>
+    <h2 class="display display-sm" data-fade>See it over<br><em>your site.</em></h2>
+    <p class="lede lede-center" data-fade>
+      If your browser just ran this page, you have already met the control
+      software. The aircraft are the easy part.
+    </p>
+    <a class="btn-bio" href="mailto:labs@murmurandco.aero" data-fade>Book a live flight</a>
+    <p class="cue mono" data-fade>LABS@MURMURANDCO.AERO · REPLIES WITHIN ONE ROTATION</p>
+  </section>
+
+  <footer class="lab-foot mono">
+    <span>MURMUR LABS · EXPERIMENT 08</span>
+    <span>THREE.JS r184 · WEBGPU / TSL</span>
+    <span>MMXXVI</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.tsl.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   MURMUR LABS — experiment 08
+   three.js r184 · WebGPURenderer · TSL compute flock · bloom
+   ============================================================ */
+import * as THREE from "three/webgpu";
+import {
+  Fn, uniform, float, vec3, hash, shapeCircle, mix, smoothstep,
+  instancedArray, instanceIndex, pass,
+} from "three/tsl";
+import { bloom } from "three/addons/tsl/display/BloomNode.js";
+
+const STATIC = new URLSearchParams(location.search).has("static");
+const REDUCED = STATIC || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = window.innerWidth < 768;
+
+const gsap = window.gsap;
+const ScrollTrigger = window.ScrollTrigger;
+gsap.registerPlugin(ScrollTrigger);
+
+/* ---------- DOM reveals (run even if WebGL/WebGPU dies) ---------- */
+if (REDUCED) {
+  gsap.set("[data-fade]", { opacity: 1 });
+} else {
+  gsap.set("[data-fade]", { opacity: 0, y: 24 });
+  gsap.to(".hero [data-fade]", {
+    opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: 0.14, delay: 0.35,
+  });
+  gsap.utils.toArray("#formation [data-fade], #sweep [data-fade], #contact [data-fade]").forEach((el) => {
+    gsap.to(el, {
+      opacity: 1, y: 0, duration: 1.0, ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 84%" },
+    });
+  });
+}
+
+/* ============================================================
+   Swarm
+   ============================================================ */
+init().catch((e) => {
+  document.getElementById("engineBadge").textContent = "ENGINE: UNAVAILABLE";
+  console.error(e);
+});
+
+async function init() {
+  /* pick a backend honestly */
+  let forceWebGL = false;
+  if (!navigator.gpu) {
+    forceWebGL = true;
+  } else {
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (!adapter) forceWebGL = true;
+    } catch (e) {
+      forceWebGL = true;
+    }
+  }
+
+  const canvas = document.getElementById("swarm");
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, NARROW ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  await renderer.init();
+
+  const isGPU = forceWebGL === false;
+  const COUNT = isGPU
+    ? (NARROW ? 1 << 18 : 1 << 20)   // 262,144 / 1,048,576
+    : (NARROW ? 1 << 15 : 1 << 17);  // 32,768 / 131,072
+
+  document.getElementById("engineBadge").textContent =
+    isGPU ? "ENGINE: WEBGPU" : "ENGINE: WEBGL2 · FALLBACK";
+  document.getElementById("hudCount").textContent = COUNT.toLocaleString("en-US");
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
+  camera.position.set(0, 2, 56);
+
+  /* ---------- behaviour uniforms (GSAP-driven) ---------- */
+  const uTime = uniform(0);
+  const uWander = uniform(0.016);     // flow-field strength
+  const uAttract = uniform(0.0016);   // pull toward the formation target
+  const uMixTorus = uniform(0);       // cloud → torus
+  const uMixSphere = uniform(0);      // … → sphere shell
+  const uDrag = uniform(0.955);
+  const uMaxSpeed = uniform(0.55);
+  const uPointer = uniform(new THREE.Vector3(9999, 9999, 0));
+  const uPointerR = uniform(9);
+  const uPointerF = uniform(REDUCED ? 0 : 0.05);
+  const uSize = uniform(NARROW ? 0.16 : 0.13);
+
+  /* ---------- GPU state ---------- */
+  const positions = instancedArray(COUNT, "vec3");
+  const velocities = instancedArray(COUNT, "vec3");
+
+  /* per-particle formation targets, all derived from hashes */
+  const targetOf = (h1, h2, h3) => {
+    const cloud = vec3(
+      h1.sub(0.5).mul(36),
+      h2.sub(0.5).mul(21),
+      h3.sub(0.5).mul(24)
+    );
+    const ang = h1.mul(Math.PI * 2).add(uTime.mul(0.1));
+    const rad = float(17).add(h2.sub(0.5).mul(3.5));
+    /* tilted ring — a flat one reads as a line from a level camera */
+    const torus = vec3(
+      ang.cos().mul(rad),
+      ang.sin().mul(rad).mul(0.42).add(h3.sub(0.5).mul(2.2)),
+      ang.sin().mul(rad).mul(0.8)
+    );
+    const th = h1.mul(Math.PI * 2).add(uTime.mul(0.05));
+    const ph = h2.mul(2).sub(1).acos();
+    const sphere = vec3(
+      ph.sin().mul(th.cos()),
+      ph.cos(),
+      ph.sin().mul(th.sin())
+    ).mul(float(15).add(h3.mul(1.6)));
+    return mix(mix(cloud, torus, uMixTorus), sphere, uMixSphere);
+  };
+
+  const computeInit = Fn(() => {
+    const position = positions.element(instanceIndex);
+    const h1 = hash(instanceIndex);
+    const h2 = hash(instanceIndex.add(7));
+    const h3 = hash(instanceIndex.add(13));
+    position.assign(targetOf(h1, h2, h3));
+  })().compute(COUNT);
+
+  const computeUpdate = Fn(() => {
+    const position = positions.element(instanceIndex);
+    const velocity = velocities.element(instanceIndex);
+    const h1 = hash(instanceIndex);
+    const h2 = hash(instanceIndex.add(7));
+    const h3 = hash(instanceIndex.add(13));
+
+    /* cheap curl-ish flow field */
+    const flow = vec3(
+      position.y.mul(0.11).add(uTime.mul(0.9)).add(h2.mul(6.28)).sin(),
+      position.z.mul(0.13).add(uTime.mul(1.25)).sin(),
+      position.x.mul(0.10).add(uTime.mul(0.7)).add(h3.mul(6.28)).sin()
+    );
+    velocity.addAssign(flow.mul(uWander));
+
+    /* pull toward this particle's slot in the formation */
+    const target = targetOf(h1, h2, h3);
+    velocity.addAssign(target.sub(position).mul(uAttract));
+
+    /* the visitor's pointer is a predator */
+    const dp = position.sub(uPointer);
+    const d = dp.length().max(0.001);
+    const push = uPointerR.sub(d).max(0).mul(uPointerF);
+    velocity.addAssign(dp.div(d).mul(push));
+
+    /* damping + speed limit */
+    velocity.mulAssign(uDrag);
+    const spd = velocity.length().max(0.00001);
+    velocity.assign(velocity.div(spd).mul(spd.min(uMaxSpeed)));
+
+    position.addAssign(velocity);
+  })().compute(COUNT);
+
+  /* ---------- material: bioluminescence by airspeed ---------- */
+  /* with additive blending, per-particle brightness must shrink as the
+     population grows or a million sprites burn the frame to white */
+  const brightness = Math.min(1.8, 330 / Math.sqrt(COUNT)) * (NARROW ? 0.42 : 1);
+
+  const material = new THREE.SpriteNodeMaterial();
+  const vel = velocities.element(instanceIndex);
+  const speed = vel.length();
+  const heat = smoothstep(0.02, 0.42, speed);
+  material.colorNode = mix(
+    vec3(0.013, 0.080, 0.110),
+    vec3(0.380, 0.960, 0.870),
+    heat
+  ).mul(float(brightness));
+  material.positionNode = positions.toAttribute();
+  material.scaleNode = uSize.mul(hash(instanceIndex.add(31)).mul(0.9).add(0.55));
+  material.opacityNode = shapeCircle().mul(heat.mul(0.55).add(0.12));
+  material.blending = THREE.AdditiveBlending;
+  material.depthWrite = false;
+  material.transparent = true;
+
+  const sprites = new THREE.Sprite(material);
+  sprites.count = COUNT;
+  sprites.frustumCulled = false;
+  scene.add(sprites);
+
+  await renderer.computeAsync(computeInit);
+
+  /* ---------- official post-processing: bloom node ---------- */
+  const pipeline = new THREE.RenderPipeline(renderer);
+  const scenePass = pass(scene, camera);
+  const scenePassColor = scenePass.getTextureNode("output");
+  const bloomPass = bloom(scenePassColor, 0.5, 0.5, 0.25);
+  pipeline.outputNode = scenePassColor.add(bloomPass);
+
+  /* ---------- pointer → world (plane z = 0) ---------- */
+  const pv = new THREE.Vector3();
+  if (!REDUCED) {
+    window.addEventListener("pointermove", (e) => {
+      pv.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1, 0.5)
+        .unproject(camera)
+        .sub(camera.position)
+        .normalize();
+      const t = -camera.position.z / pv.z;
+      uPointer.value.copy(camera.position).addScaledVector(pv, t);
+    });
+  }
+
+  /* ---------- behaviour states per section ---------- */
+  const STATES = {
+    hero:      { uMixTorus: 0, uMixSphere: 0, uWander: 0.016, uAttract: 0.0016, camZ: NARROW ? 86 : 64, x: NARROW ? 0 : 13, y: NARROW ? -16 : 0 },
+    formation: { uMixTorus: 1, uMixSphere: 0, uWander: 0.006, uAttract: 0.012,  camZ: NARROW ? 60 : 47, x: NARROW ? 0 : 7, y: NARROW ? 9 : 0 },
+    sweep:     { uMixTorus: 0, uMixSphere: 1, uWander: 0.005, uAttract: 0.010,  camZ: NARROW ? 58 : 44, x: NARROW ? 0 : -7, y: NARROW ? 10 : 0 },
+    contact:   { uMixTorus: 0, uMixSphere: 0, uWander: 0.007, uAttract: 0.0011, camZ: NARROW ? 96 : 82, x: 0, y: NARROW ? -10 : 0 },
+  };
+  sprites.position.x = STATES.hero.x;
+  sprites.position.y = STATES.hero.y;
+
+  function morphTo(name) {
+    const s = STATES[name];
+    gsap.to(sprites.position, { x: s.x, y: s.y, duration: 2.4, ease: "power2.inOut", overwrite: "auto" });
+    gsap.to(uMixTorus, { value: s.uMixTorus, duration: 2.2, ease: "power2.inOut", overwrite: "auto" });
+    gsap.to(uMixSphere, { value: s.uMixSphere, duration: 2.2, ease: "power2.inOut", overwrite: "auto" });
+    gsap.to(uWander, { value: s.uWander, duration: 2.2, ease: "power2.inOut", overwrite: "auto" });
+    gsap.to(uAttract, { value: s.uAttract, duration: 2.2, ease: "power2.inOut", overwrite: "auto" });
+    gsap.to(camera.position, { z: s.camZ, duration: 2.4, ease: "power2.inOut", overwrite: "auto" });
+  }
+
+  if (!REDUCED) {
+    [["#hero", "hero"], ["#formation", "formation"], ["#sweep", "sweep"], ["#contact", "contact"]]
+      .forEach(([sel, name]) => {
+        ScrollTrigger.create({
+          trigger: sel,
+          start: "top 55%",
+          end: "bottom 55%",
+          onEnter: () => morphTo(name),
+          onEnterBack: () => morphTo(name),
+        });
+      });
+  } else {
+    uMixTorus.value = 0; // calm cloud for reduced motion
+    uWander.value = 0.004;
+  }
+
+  /* ---------- loop ---------- */
+  const hudFps = document.getElementById("hudFps");
+  let frames = 0;
+  let lastFps = performance.now();
+  const t0 = performance.now();
+
+  renderer.setAnimationLoop(() => {
+    uTime.value = (performance.now() - t0) / 1000 * (REDUCED ? 0.3 : 1);
+
+    renderer.compute(computeUpdate);
+    pipeline.render();
+
+    frames++;
+    const now = performance.now();
+    if (now - lastFps > 500) {
+      hudFps.textContent = Math.round((frames * 1000) / (now - lastFps));
+      frames = 0;
+      lastFps = now;
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+</script>
+</body>
+</html>

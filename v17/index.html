@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Latitude S — A Four-Minute Film</title>
+<meta name="description" content="One aircraft, four minutes of light. A cinematic focus-pull from blade tip to gimbal lens. Scroll to roll camera.">
+<meta name="theme-color" content="#070605">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='7' width='20' height='10' fill='none' stroke='%23e8c98f' stroke-width='2'/><circle cx='12' cy='12' r='2.4' fill='%23e8c98f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Spectral:ital,wght@0,200;0,300;1,200;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="film"></canvas>
+
+<!-- letterbox -->
+<div class="bar bar-top" aria-hidden="true">
+  <span class="bar-brand" id="barBrand">LATITUDE AERO PRESENTS</span>
+</div>
+<div class="bar bar-bottom" aria-hidden="true">
+  <p class="subtitle" id="subtitle"></p>
+</div>
+
+<!-- title card -->
+<div class="titlecard" id="titlecard" aria-hidden="true">
+  <p class="titlecard-over">LATITUDE AERO PRESENTS</p>
+  <h1 class="titlecard-name">THE LATITUDE&nbsp;S</h1>
+  <p class="titlecard-under">SHOT ENTIRELY IN CAMERA · NO CUTS</p>
+</div>
+
+<!-- end credits -->
+<div class="credits" id="credits" aria-hidden="true">
+  <div class="credits-roll" id="creditsRoll">
+    <h2 class="credits-film">THE LATITUDE&nbsp;S</h2>
+    <dl class="credits-list">
+      <div><dt>DIRECTED BY</dt><dd>EFFECTCOMPOSER</dd></div>
+      <div><dt>DIRECTOR OF PHOTOGRAPHY</dt><dd>BOKEHPASS</dd></div>
+      <div><dt>FOCUS PULLER</dt><dd>SCROLLY</dd></div>
+      <div><dt>GAFFER</dt><dd>DIRECTIONALLIGHT · TUNGSTEN</dd></div>
+      <div><dt>ATMOSPHERE</dt><dd>240 DUST MOTES, ADDITIVE</dd></div>
+      <div><dt>GRAIN &amp; VIGNETTE</dt><dd>FILMPASS · SHADERPASS</dd></div>
+      <div><dt>STARRING</dt><dd>YOUR AIRFRAME, AS ITSELF</dd></div>
+    </dl>
+    <p class="credits-house">A LATITUDE AERO PICTURE · MMXXVI</p>
+    <a class="credits-cta" href="mailto:screenings@latitude.aero">BOOK A SCREENING — THE LIVE DEMO</a>
+  </div>
+</div>
+
+<p class="roll-hint" id="rollHint">SCROLL TO ROLL CAMERA</p>
+
+<div class="track" aria-hidden="true"></div>
+
+<script src="model.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   THE LATITUDE S — a four-minute film
+   EffectComposer chain: Render → Bokeh → Film → Vignette → Output
+   scroll = dolly + focus pull, blade tip → gimbal lens
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { FilmPass } from "three/addons/postprocessing/FilmPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { VignetteShader } from "three/addons/shaders/VignetteShader.js";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = window.matchMedia("(max-width: 768px)");
+const $ = (id) => document.getElementById(id);
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("film");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0807);
+scene.fog = new THREE.Fog(0x0a0807, 0.9, 2.6);
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 8);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+scene.environmentIntensity = 0.16;
+
+/* golden-hour tungsten key, low and warm, from behind-right */
+const key = new THREE.DirectionalLight(0xffc98a, 3.2);
+key.position.set(0.9, 0.5, -0.55);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -0.6; key.shadow.camera.right = 0.6;
+key.shadow.camera.top = 0.6; key.shadow.camera.bottom = -0.6;
+key.shadow.bias = -0.0004;
+scene.add(key);
+/* faint cool fill from the front-left */
+const fill = new THREE.DirectionalLight(0x6f86a8, 0.45);
+fill.position.set(-0.7, 0.4, 0.8);
+scene.add(fill);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(3, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0e0b09, roughness: 0.32, metalness: 0.15 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------- the aircraft ---------- */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+gltf.scene.updateMatrixWorld(true);
+const rig = new THREE.Group();
+scene.add(rig);
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  const geo = o.geometry.clone();
+  geo.applyMatrix4(o.matrixWorld);
+  const mesh = new THREE.Mesh(geo, o.material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  rig.add(mesh);
+});
+
+/* ---------- dust motes drifting through the key light ---------- */
+if (!REDUCED) {
+  const D = 240;
+  const dp = new Float32Array(D * 3);
+  for (let i = 0; i < D; i++) {
+    dp[i * 3] = (Math.random() - 0.5) * 1.4;
+    dp[i * 3 + 1] = Math.random() * 0.7;
+    dp[i * 3 + 2] = (Math.random() - 0.5) * 1.4;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color: 0xffd9a0, size: 0.0035, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+  }));
+  scene.add(dust);
+  dust.onBeforeRender = () => {
+    const t = performance.now() / 1000;
+    dust.position.y = Math.sin(t * 0.11) * 0.02;
+    dust.rotation.y = t * 0.014;
+  };
+}
+
+/* ============================================================
+   Post chain — the complete composer
+   ============================================================ */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bokeh = new BokehPass(scene, camera, { focus: 0.3, aperture: 0.08, maxblur: 0.012 });
+composer.addPass(bokeh);
+const film = new FilmPass(0.22, false);
+composer.addPass(film);
+const vignette = new ShaderPass(VignetteShader);
+vignette.uniforms.offset.value = 0.92;
+vignette.uniforms.darkness.value = 1.25;
+composer.addPass(vignette);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   The shot list — one continuous take, four moves
+   ============================================================ */
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SHOTS = [
+  /* p-end, camera, look target, focus point, aperture, subtitle */
+  { to: 0.24, cam: V(0.27, 0.125, 0.165), tgt: V(0.13, 0.098, 0.078), foc: V(0.145, 0.099, 0.078), ap: 0.105,
+    sub: "It begins at the tip of a blade." },
+  { to: 0.5,  cam: V(0.1, 0.17, 0.33),    tgt: V(0, 0.092, 0.01),     foc: V(0, 0.1, 0.0),        ap: 0.08,
+    sub: "Every line was learned from four hundred evenings of light." },
+  { to: 0.74, cam: V(0.085, 0.055, 0.40), tgt: V(0, 0.05, 0.1),       foc: V(0, 0.045, 0.105),    ap: 0.095,
+    sub: "Until the eye finds you." },
+  { to: 1.0,  cam: V(0.42, 0.2, 0.54),    tgt: V(-0.02, 0.06, 0),     foc: V(0, 0.06, 0),         ap: 0.012,
+    sub: "" },
+];
+const START = { cam: V(0.31, 0.115, 0.13), tgt: V(0.14, 0.098, 0.078), foc: V(0.155, 0.099, 0.078), ap: 0.115 };
+
+const smooth = (k) => k * k * (3 - 2 * k);
+const cam = { pos: START.cam.clone(), tgt: START.tgt.clone(), foc: START.foc.clone(), ap: START.ap };
+
+let progress = 0, shotIdx = 0;
+
+function grade() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+
+  let from = 0, prev = START, shot = SHOTS[0];
+  shotIdx = 0;
+  for (let i = 0; i < SHOTS.length; i++) {
+    if (progress <= SHOTS[i].to) { shot = SHOTS[i]; prev = i ? SHOTS[i - 1] : START; from = i ? SHOTS[i - 1].to : 0; shotIdx = i; break; }
+    shot = SHOTS[i]; prev = i ? SHOTS[i - 1] : START; from = i ? SHOTS[i - 1].to : 0; shotIdx = i;
+  }
+  const k = smooth(Math.min(1, Math.max(0, (progress - from) / (shot.to - from || 1))));
+  cam.pos.lerpVectors(prev.cam, shot.cam, k);
+  cam.tgt.lerpVectors(prev.tgt, shot.tgt, k);
+  cam.foc.lerpVectors(prev.foc, shot.foc, k);
+  cam.ap = prev.ap + (shot.ap - prev.ap) * k;
+
+  /* chrome */
+  $("subtitle").textContent = shot.sub;
+  $("rollHint").classList.toggle("is-off", progress > 0.03);
+  $("barBrand").classList.toggle("is-off", progress > 0.18);
+  const titleOn = progress > 0.76 && progress < 0.9;
+  $("titlecard").classList.toggle("is-on", titleOn);
+  const creditsOn = progress >= 0.9;
+  $("credits").classList.toggle("is-on", creditsOn);
+  if (creditsOn) {
+    const ck = (progress - 0.9) / 0.1;
+    $("creditsRoll").style.transform = `translateY(${(1 - ck) * 46 - 8}vh)`;
+  }
+}
+
+addEventListener("scroll", grade, { passive: true });
+
+/* ============================================================
+   Loop
+   ============================================================ */
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    const dpr = Math.min(devicePixelRatio, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    composer.setPixelRatio(dpr);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  resize();
+  const t = clock.getElapsedTime();
+
+  /* handheld breath — a few millimetres, like an operator's pulse */
+  const hand = REDUCED ? 0 : 1;
+  const hx = hand * (Math.sin(t * 0.9) * 0.002 + Math.sin(t * 2.3) * 0.0008);
+  const hy = hand * (Math.sin(t * 1.4 + 1) * 0.0016 + Math.sin(t * 3.1) * 0.0006);
+
+  const narrowPush = NARROW.matches ? 1.35 : 1;
+  camera.position.set(cam.pos.x * narrowPush + hx, cam.pos.y * narrowPush + hy, cam.pos.z * narrowPush);
+  camera.lookAt(cam.tgt.x + hx * 0.5, cam.tgt.y + hy * 0.5, cam.tgt.z);
+
+  bokeh.uniforms.focus.value = camera.position.distanceTo(cam.foc);
+  bokeh.uniforms.aperture.value = cam.ap;
+
+  rig.position.y = REDUCED ? 0 : Math.sin(t * 0.7) * 0.0015;
+
+  composer.render();
+
+  window.__state = () => ({
+    p: +progress.toFixed(3),
+    shot: shotIdx,
+    focus: +bokeh.uniforms.focus.value.toFixed(3),
+    aperture: +bokeh.uniforms.aperture.value.toFixed(3),
+    sub: $("subtitle").textContent,
+  });
+});
+
+grade();
+window.__loaded = true;
+</script>
+</body>
+</html>

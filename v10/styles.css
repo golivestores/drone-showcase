@@ -1,0 +1,372 @@
+/* ============================================================
+   SPOTTER — detection console design system
+   ============================================================ */
+:root {
+  --bg: #0a0d0b;
+  --panel: #111512;
+  --txt: #eef5ef;
+  --dim: #8da394;
+  --spot: #46ff9d;
+  --hairline: rgba(238, 245, 239, 0.13);
+  --font-body: "Public Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background:
+    radial-gradient(ellipse 100% 60% at 50% 0%, #101713 0%, var(--bg) 60%) fixed;
+  color: var(--txt);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 3px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.07em;
+}
+
+/* ============================================================
+   Bar
+   ============================================================ */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+  background: rgba(10, 13, 11, 0.88);
+  border-bottom: 1px solid var(--hairline);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.mark {
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+}
+
+.mark-dot { color: var(--spot); padding-left: 0.35em; }
+
+.bar-sub { font-size: 0.56rem; color: var(--dim); }
+
+.engine {
+  margin-left: auto;
+  font-size: 0.58rem;
+  color: var(--spot);
+  border: 1px solid rgba(70, 255, 157, 0.35);
+  padding: 0.4rem 0.7rem;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   Pitch
+   ============================================================ */
+.pitch {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3rem) 2.5rem;
+}
+
+.kicker {
+  font-size: 0.6rem;
+  color: var(--spot);
+  margin-bottom: 1.4rem;
+}
+
+.h1 {
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7.5vw, 5.6rem);
+  line-height: 1.0;
+  letter-spacing: -0.025em;
+}
+
+.h1 em { font-style: normal; color: var(--spot); }
+
+.h1-center { text-align: center; }
+
+.lede {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  color: var(--dim);
+  font-size: 1.12rem;
+}
+
+.lede b { color: var(--txt); font-weight: 600; }
+
+.lede-center { margin-left: auto; margin-right: auto; text-align: center; }
+
+/* ============================================================
+   Console
+   ============================================================ */
+.console {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.stage {
+  position: relative;
+  min-height: 380px;
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage.is-drag { border-color: var(--spot); }
+
+.stage canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: rgba(10, 13, 11, 0.82);
+  text-align: center;
+  padding: 1.5rem;
+}
+
+#stageStatus { font-size: 0.7rem; color: var(--spot); }
+
+.loadbar {
+  width: min(320px, 70%);
+  height: 4px;
+  background: var(--hairline);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.loadbar-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--spot);
+  transition: width 0.3s;
+}
+
+.stage-hint { font-size: 0.85rem; color: var(--dim); }
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.samples-label {
+  font-size: 0.56rem;
+  color: var(--dim);
+  margin-right: 0.4rem;
+}
+
+.thumb {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--txt);
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.thumb:hover { border-color: var(--spot); color: var(--spot); }
+
+.thumb-upload { color: var(--spot); }
+
+.thumb-upload input { display: none; }
+
+/* ============================================================
+   Findings
+   ============================================================ */
+.findings {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.findings-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.6rem;
+  color: var(--spot);
+}
+
+.findings-list {
+  min-height: 220px;
+  padding: 0.6rem 0;
+}
+
+.findings-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.92rem;
+}
+
+.findings-list li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.findings-list li span { flex: 1; text-transform: capitalize; }
+
+.findings-list li b { color: var(--dim); font-weight: 400; font-size: 0.7rem; }
+
+.findings-empty {
+  color: var(--dim);
+  font-size: 0.9rem !important;
+}
+
+.findings-foot {
+  padding: 0.8rem 1.1rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.54rem;
+  color: var(--dim);
+}
+
+/* ============================================================
+   Facts + CTA + footer
+   ============================================================ */
+.facts {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.fact {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 1.6rem 1.5rem;
+}
+
+.fact-n {
+  font-size: 0.6rem;
+  color: var(--spot);
+  margin-bottom: 0.9rem;
+}
+
+.fact h3 {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.fact p { color: var(--dim); font-size: 0.95rem; }
+
+.book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 3rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.btn-spot {
+  display: inline-block;
+  margin-top: 2.2rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #06130b;
+  background: var(--spot);
+  padding: 0.95rem 2.1rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(70, 255, 157, 0.25);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.btn-spot:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(70, 255, 157, 0.38);
+}
+
+.book-note {
+  margin-top: 1.8rem;
+  font-size: 0.58rem;
+  color: var(--dim);
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 1px solid var(--hairline);
+  padding: 1.8rem clamp(1.25rem, 4vw, 3rem) 2.6rem;
+  font-size: 0.56rem;
+  color: var(--dim);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1000px) {
+  .console { grid-template-columns: 1fr; }
+  .findings-list { min-height: 120px; }
+}
+
+@media (max-width: 900px) {
+  .bar-sub { display: none; }
+  .facts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 1rem; }
+  .stage { min-height: 280px; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn-spot, .thumb, .loadbar-fill { transition: none; }
+}

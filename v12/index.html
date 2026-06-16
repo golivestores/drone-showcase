@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Strip — Comes Apart on Purpose</title>
+<meta name="description" content="Our aircraft field-strips into 25 parts with no glue and one hex key. Strip the real service model in real physics, then watch it rebuild.">
+<meta name="theme-color" content="#f3f1ea">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 5l6 6M19 5l-6 6M5 19l6-6M19 19l-6-6' stroke='%23d92b2b' stroke-width='2.4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=Spline+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="rail">
+  <a class="rail-mark" href="#top">FIELD<span class="rail-dot">⊘</span>STRIP</a>
+  <span class="rail-sub mono">SERVICE DIVISION · NO GLUE, NO TEARS</span>
+  <span class="engine mono" id="engineBadge">RIG: LOADING…</span>
+</header>
+
+<main id="top">
+
+  <!-- ============ PITCH ============ -->
+  <section class="pitch">
+    <p class="kicker mono">THE ACTUAL SERVICE MODEL · REAL PARTS · REAL PHYSICS</p>
+    <h1 class="h1">Comes apart<br><em>on purpose.</em></h1>
+    <p class="lede">
+      Every aircraft we sell field-strips into <b>25 parts</b> with no glue
+      and one hex key. The model below is the real thing — press
+      <b>STRIP IT</b> and the parts obey gravity; press <b>REBUILD</b> and
+      watch them fly home.
+    </p>
+  </section>
+
+  <!-- ============ THE BAY ============ -->
+  <section class="bay" id="bay">
+    <div class="bench">
+      <canvas id="shop"></canvas>
+
+      <aside class="panel">
+        <header class="panel-head mono">WORKBENCH</header>
+        <div class="panel-btns">
+          <button class="btn-strip" id="btnStrip">STRIP IT</button>
+          <button class="btn-rebuild" id="btnRebuild" disabled>REBUILD</button>
+        </div>
+        <label class="slowmo mono">
+          <input type="checkbox" id="slowmo"> SLOW-MOTION
+        </label>
+        <div class="tele mono">
+          <span><i>STATE</i><b id="tState">ASSEMBLING…</b></span>
+          <span><i>PARTS</i><b id="tParts">—</b></span>
+          <span><i>LAST REBUILD</i><b id="tRebuild">—</b></span>
+        </div>
+      </aside>
+    </div>
+    <p class="bay-hint mono">TIP: CLICK THE AIRCRAFT — IT ALSO COUNTS AS STRIPPING</p>
+  </section>
+
+  <!-- ============ FACTS ============ -->
+  <section class="facts">
+    <div class="fact">
+      <p class="fact-n mono">01</p>
+      <h3>25 parts, one key</h3>
+      <p>Blades, arms, shell, gimbal, battery bay — everything you just
+      scattered separates in the field with a 2.5&nbsp;mm hex. No bonded
+      seams, no heat guns, no "send it back to us".</p>
+    </div>
+    <div class="fact">
+      <p class="fact-n mono">02</p>
+      <h3>Blades before bearings</h3>
+      <p>Parts are ordered by how often they die: blades snap off without
+      tools, motors follow, the sealed core goes last. The thing you break
+      weekly is the thing you swap in seconds.</p>
+    </div>
+    <div class="fact">
+      <p class="fact-n mono">03</p>
+      <h3>Mean repair: 11 minutes</h3>
+      <p>Fleet-wide, crash to airborne again. The rebuild you just watched
+      is choreography — but the hex key version isn't much slower.</p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="book">
+    <h2 class="h1 h1-center">Break one.<br><em>We'll race you.</em></h2>
+    <p class="lede lede-center">
+      Bring your most accident-prone pilot to a teardown demo. They crash
+      it; our technician and your stopwatch settle the rest.
+    </p>
+    <a class="btn-cta" href="mailto:bench@fieldstrip.aero">Book a teardown demo</a>
+    <p class="book-note mono">BENCH@FIELDSTRIP.AERO · HEX KEY INCLUDED, FOREVER</p>
+  </section>
+
+  <footer class="base mono">
+    <span>FIELD STRIP · SERVICE DIVISION</span>
+    <span>RAPIER PHYSICS · 25 CONVEX HULLS · GLTF</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script src="model.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+    "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   FIELD STRIP — the user's real glTF, split into 25 rigid bodies
+   PCA auto-leveling · convex-hull colliders · shatter & rebuild
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import RAPIER from "@dimforge/rapier3d-compat";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+const HOVER_Y = 2.1;
+const SPAN = 3.4; // desired model span after normalisation
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("shop");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3f1ea);
+scene.fog = new THREE.Fog(0xf3f1ea, 26, 60);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 120);
+camera.position.set(5.4, 3.5, 6.5);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+scene.add(new THREE.AmbientLight(0xfff6ec, 0.25));
+const key = new THREE.DirectionalLight(0xfff2e2, 2.4);
+key.position.set(7, 12, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -9; key.shadow.camera.right = 9;
+key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
+key.shadow.bias = -0.0003;
+scene.add(key);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(50, 48),
+  new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ============================================================
+   Load + normalise the user's model
+   ============================================================ */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+const src = gltf.scene;
+src.updateMatrixWorld(true);
+
+/* --- sample world-space vertices for PCA --- */
+const samples = [];
+{
+  const v = new THREE.Vector3();
+  src.traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / 400));
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      samples.push(v.x, v.y, v.z);
+    }
+  });
+}
+const N = samples.length / 3;
+const mean = [0, 0, 0];
+for (let i = 0; i < N; i++) { mean[0] += samples[i*3]; mean[1] += samples[i*3+1]; mean[2] += samples[i*3+2]; }
+mean[0] /= N; mean[1] /= N; mean[2] /= N;
+
+/* covariance */
+const C = [[0,0,0],[0,0,0],[0,0,0]];
+for (let i = 0; i < N; i++) {
+  const x = samples[i*3]-mean[0], y = samples[i*3+1]-mean[1], z = samples[i*3+2]-mean[2];
+  C[0][0]+=x*x; C[0][1]+=x*y; C[0][2]+=x*z;
+  C[1][1]+=y*y; C[1][2]+=y*z; C[2][2]+=z*z;
+}
+C[1][0]=C[0][1]; C[2][0]=C[0][2]; C[2][1]=C[1][2];
+
+const mul = (M, v) => [
+  M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],
+  M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],
+  M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2],
+];
+const norm3 = (v) => { const l = Math.hypot(...v) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+const powerIter = (M, seed) => {
+  let v = norm3(seed);
+  for (let i = 0; i < 60; i++) v = norm3(mul(M, v));
+  return v;
+};
+/* two largest principal axes span the airframe plane; their cross = "up" */
+const e1 = powerIter(C, [1, 0.3, 0.2]);
+/* deflate */
+const l1 = (() => { const Mv = mul(C, e1); return e1[0]*Mv[0]+e1[1]*Mv[1]+e1[2]*Mv[2]; })();
+const C2 = C.map((row, i) => row.map((val, j) => val - l1 * e1[i] * e1[j]));
+const e2raw = powerIter(C2, [0.2, 1, 0.4]);
+/* orthogonalise e2 against e1 */
+const d12 = e1[0]*e2raw[0]+e1[1]*e2raw[1]+e1[2]*e2raw[2];
+const e2 = norm3([e2raw[0]-d12*e1[0], e2raw[1]-d12*e1[1], e2raw[2]-d12*e1[2]]);
+const up = norm3([
+  e1[1]*e2[2]-e1[2]*e2[1],
+  e1[2]*e2[0]-e1[0]*e2[2],
+  e1[0]*e2[1]-e1[1]*e2[0],
+]);
+
+const fixQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...up), new THREE.Vector3(0, 1, 0));
+const fix = new THREE.Matrix4().makeRotationFromQuaternion(fixQ);
+
+/* --- bake world+fix into each geometry, collect parts --- */
+let parts = [];
+src.traverse((o) => {
+  if (!o.isMesh) return;
+  const g = o.geometry.clone();
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(fix, o.matrixWorld));
+  parts.push({ geo: g, mat: o.material, name: o.name });
+});
+
+/* up-sign: the glass camera eye must hang BELOW the airframe */
+{
+  const glass = parts.find((p) => p.mat.name && p.mat.name.startsWith("glass"));
+  if (glass) {
+    glass.geo.computeBoundingBox();
+    const gc = glass.geo.boundingBox.getCenter(new THREE.Vector3());
+    const all = new THREE.Box3();
+    parts.forEach((p) => { p.geo.computeBoundingBox(); all.union(p.geo.boundingBox); });
+    const mid = all.getCenter(new THREE.Vector3());
+    if (gc.y > mid.y) {
+      const flip = new THREE.Matrix4().makeRotationX(Math.PI);
+      parts.forEach((p) => p.geo.applyMatrix4(flip));
+    }
+  }
+}
+
+/* yaw the camera eye to face the viewer, scale to SPAN, rest on origin */
+{
+  const glass = parts.find((p) => p.mat.name && p.mat.name.startsWith("glass"));
+  const all = new THREE.Box3();
+  parts.forEach((p) => { p.geo.computeBoundingBox(); all.union(p.geo.boundingBox); });
+  const mid = all.getCenter(new THREE.Vector3());
+  if (glass) {
+    const gc = glass.geo.boundingBox.getCenter(new THREE.Vector3()).sub(mid);
+    const yaw = Math.atan2(gc.x, gc.z); // rotate so gimbal points +z
+    const rot = new THREE.Matrix4().makeRotationY(-yaw + 0.6); // 3/4 pose
+    parts.forEach((p) => p.geo.applyMatrix4(rot));
+  }
+  const all2 = new THREE.Box3();
+  parts.forEach((p) => { p.geo.computeBoundingBox(); all2.union(p.geo.boundingBox); });
+  const size = all2.getSize(new THREE.Vector3());
+  const s = SPAN / Math.max(size.x, size.z);
+  const c = all2.getCenter(new THREE.Vector3());
+  const fit = new THREE.Matrix4()
+    .makeScale(s, s, s)
+    .multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  parts.forEach((p) => p.geo.applyMatrix4(fit));
+}
+
+/* --- per-part: recentre origin, build mesh + home transform --- */
+const droneGroup = new THREE.Group();
+scene.add(droneGroup);
+
+parts.forEach((p) => {
+  p.geo.computeBoundingBox();
+  const c = p.geo.boundingBox.getCenter(new THREE.Vector3());
+  p.geo.translate(-c.x, -c.y, -c.z);
+  p.home = c.clone(); // relative to assembly origin
+  const mesh = new THREE.Mesh(p.geo, p.mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  p.mesh = mesh;
+
+  /* blades: thin, wide, black → these spin */
+  const s = p.geo.boundingBox.getSize(new THREE.Vector3());
+  p.isBlade = p.mat.name.startsWith("black") && s.y < 0.18 * Math.max(s.x, s.z) && Math.max(s.x, s.z) > 0.5;
+});
+
+$("tParts").textContent = parts.length;
+
+/* ============================================================
+   Physics — one convex hull per part
+   ============================================================ */
+await RAPIER.init();
+const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+world.createCollider(RAPIER.ColliderDesc.cuboid(50, 0.5, 50).setTranslation(0, -0.5, 0).setFriction(0.9));
+/* invisible arena walls keep parts in frame */
+[[7, 0], [-7, 0], [0, 7], [0, -7]].forEach(([x, z]) => {
+  world.createCollider(
+    RAPIER.ColliderDesc.cuboid(x ? 0.3 : 8, 4, z ? 0.3 : 8).setTranslation(x, 4, z)
+  );
+});
+
+parts.forEach((p) => {
+  const body = world.createRigidBody(
+    RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(p.home.x, p.home.y + HOVER_Y, p.home.z)
+  );
+  const pos = p.geo.attributes.position;
+  const step = Math.max(1, Math.floor(pos.count / 300));
+  const pts = [];
+  for (let i = 0; i < pos.count; i += step) pts.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+  const desc = RAPIER.ColliderDesc.convexHull(new Float32Array(pts));
+  if (desc) world.createCollider(desc.setDensity(1.1).setFriction(0.7).setRestitution(0.25), body);
+  p.body = body;
+});
+
+$("engineBadge").textContent = "RIG: RAPIER · 25 HULLS";
+
+/* ============================================================
+   States: ASSEMBLED ⇄ STRIPPED, with a choreographed rebuild
+   ============================================================ */
+let mode = "ASSEMBLED";
+let spin = 0;
+let rebuildT = 0;
+let rebuildStart = 0;
+const tmpQ = new THREE.Quaternion();
+const groupQ = new THREE.Quaternion();
+const euler = new THREE.Euler();
+
+const ui = {
+  state: $("tState"), rebuild: $("tRebuild"),
+  strip: $("btnStrip"), build: $("btnRebuild"), slow: $("slowmo"),
+};
+ui.state.textContent = "HOVERING";
+
+function setButtons() {
+  ui.strip.disabled = mode !== "ASSEMBLED";
+  ui.build.disabled = mode !== "STRIPPED";
+}
+
+function strip() {
+  if (mode !== "ASSEMBLED") return;
+  mode = "STRIPPED";
+  ui.state.textContent = "STRIPPED";
+  parts.forEach((p) => {
+    p.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+    const dir = p.home.clone().setY(0);
+    const len = dir.length() || 1;
+    dir.divideScalar(len);
+    const m = p.body.mass();
+    p.body.applyImpulse(
+      { x: dir.x * (0.6 + Math.random() * 0.9) * m, y: (1.2 + Math.random() * 1.4) * m, z: dir.z * (0.6 + Math.random() * 0.9) * m },
+      true
+    );
+    p.body.applyTorqueImpulse(
+      { x: (Math.random() - 0.5) * 0.25 * m, y: (Math.random() - 0.5) * 0.25 * m, z: (Math.random() - 0.5) * 0.25 * m },
+      true
+    );
+  });
+  setButtons();
+}
+
+function rebuild() {
+  if (mode !== "STRIPPED") return;
+  mode = "REBUILDING";
+  ui.state.textContent = "REBUILDING…";
+  rebuildT = 0;
+  rebuildStart = performance.now();
+  parts.forEach((p) => {
+    p.body.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
+    const t = p.body.translation();
+    const r = p.body.rotation();
+    p.fromPos = new THREE.Vector3(t.x, t.y, t.z);
+    p.fromQ = new THREE.Quaternion(r.x, r.y, r.z, r.w);
+    /* outer parts arrive last — a wave from the core outward */
+    p.delay = p.home.length() * 0.22;
+  });
+  setButtons();
+}
+
+$("btnStrip").addEventListener("click", strip);
+$("btnRebuild").addEventListener("click", rebuild);
+
+/* click the aircraft = strip */
+const ray = new THREE.Raycaster();
+const clickV = new THREE.Vector2();
+canvas.addEventListener("pointerdown", (e) => {
+  if (mode !== "ASSEMBLED") return;
+  const r = canvas.getBoundingClientRect();
+  clickV.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(clickV, camera);
+  if (ray.intersectObjects(parts.map((p) => p.mesh)).length) strip();
+});
+
+window.__state = () => ({
+  mode,
+  parts: parts.length,
+  maxY: Math.max(...parts.map((p) => p.body.translation().y)).toFixed(2),
+});
+
+/* ============================================================
+   Loop
+   ============================================================ */
+const mouse = { x: 0, tx: 0 };
+if (!REDUCED) {
+  window.addEventListener("pointermove", (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+  });
+}
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clock = new THREE.Clock();
+let acc = 0;
+
+renderer.setAnimationLoop(() => {
+  resize();
+  const rawDt = Math.min(clock.getDelta(), 0.1);
+  const dt = ui.slow.checked ? rawDt * 0.25 : rawDt;
+  const t = clock.elapsedTime;
+
+  if (mode === "ASSEMBLED") {
+    /* drive kinematic bodies: bob + sway + spinning blades */
+    spin += dt * 30;
+    const bob = REDUCED ? 0 : Math.sin(t * 1.3) * 0.10;
+    euler.set(Math.sin(t * 0.8) * 0.03, Math.sin(t * 0.4) * 0.2, Math.cos(t * 1.1) * 0.03);
+    groupQ.setFromEuler(euler);
+    parts.forEach((p) => {
+      const pos = p.home.clone().applyQuaternion(groupQ);
+      pos.y += HOVER_Y + bob;
+      p.body.setNextKinematicTranslation({ x: pos.x, y: pos.y, z: pos.z });
+      if (p.isBlade) {
+        tmpQ.setFromEuler(new THREE.Euler(0, spin, 0));
+        tmpQ.premultiply(groupQ);
+        p.body.setNextKinematicRotation({ x: tmpQ.x, y: tmpQ.y, z: tmpQ.z, w: tmpQ.w });
+      } else {
+        p.body.setNextKinematicRotation({ x: groupQ.x, y: groupQ.y, z: groupQ.z, w: groupQ.w });
+      }
+    });
+  } else if (mode === "REBUILDING") {
+    rebuildT += dt;
+    let done = true;
+    parts.forEach((p) => {
+      const k = Math.min(Math.max((rebuildT - p.delay) / 1.1, 0), 1);
+      if (k < 1) done = false;
+      const e = ease(k);
+      const pos = p.fromPos.clone().lerp(p.home.clone().setY(p.home.y + HOVER_Y), e);
+      /* a little arc upward on the way home */
+      pos.y += Math.sin(e * Math.PI) * 0.7;
+      tmpQ.copy(p.fromQ).slerp(new THREE.Quaternion(), e);
+      p.body.setNextKinematicTranslation({ x: pos.x, y: pos.y, z: pos.z });
+      p.body.setNextKinematicRotation({ x: tmpQ.x, y: tmpQ.y, z: tmpQ.z, w: tmpQ.w });
+    });
+    if (done) {
+      mode = "ASSEMBLED";
+      ui.state.textContent = "HOVERING";
+      ui.rebuild.textContent = ((performance.now() - rebuildStart) / 1000).toFixed(1) + " S";
+      setButtons();
+    }
+  }
+
+  acc += dt;
+  while (acc >= 1 / 60) { world.step(); acc -= 1 / 60; }
+
+  /* physics → meshes */
+  parts.forEach((p) => {
+    const pos = p.body.translation();
+    const rot = p.body.rotation();
+    p.mesh.position.set(pos.x, pos.y, pos.z);
+    p.mesh.quaternion.set(rot.x, rot.y, rot.z, rot.w);
+  });
+
+  mouse.x += (mouse.tx - mouse.x) * 0.04;
+  camera.position.x = 5.4 + mouse.x * 1.2;
+  camera.lookAt(0, 1.4, 0);
+  renderer.render(scene, camera);
+});
+
+setButtons();
+</script>
+</body>
+</html>

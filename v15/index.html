@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian UAS — Final Inspection, Bay 4</title>
+<meta name="description" content="Before any Meridian aircraft ships, a section plane walks its full length. Run unit 04-1187 through final inspection yourself.">
+<meta name="theme-color" content="#0a0e12">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4' y='4' width='16' height='16' fill='none' stroke='%235fd4e8' stroke-width='2'/><line x1='12' y1='2' x2='12' y2='22' stroke='%235fd4e8' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ SCANNER STAGE (fixed) ============ -->
+<div class="scanner">
+  <canvas id="bay"></canvas>
+
+  <!-- DICOM-style chrome -->
+  <div class="hud">
+    <div class="hud-top">
+      <span class="hud-id mono">MERIDIAN UAS · BAY 4 — FINAL INSPECTION</span>
+      <span class="hud-sn mono">UNIT S/N 04-1187 · BUILD FILE R7</span>
+    </div>
+
+    <div class="hud-corner tl"></div>
+    <div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div>
+    <div class="hud-corner br"></div>
+
+    <span class="hud-axis mono ax-nose">NOSE</span>
+    <span class="hud-axis mono ax-tail">TAIL</span>
+
+    <!-- readout rail -->
+    <aside class="rail mono">
+      <div class="rail-row"><i>SECTION</i><b id="rSection">—</b></div>
+      <div class="rail-row"><i>FRAME</i><b id="rFrame">000</b></div>
+      <div class="rail-row"><i>PARTS IN CUT</i><b id="rParts">0</b></div>
+      <div class="rail-graph">
+        <i>MASS PROFILE · NOSE→TAIL</i>
+        <canvas id="profile" width="440" height="112"></canvas>
+      </div>
+      <div class="rail-row rail-status"><i>STATUS</i><b id="rStatus">STANDBY</b></div>
+    </aside>
+
+    <!-- verdict stamp -->
+    <div class="stamp mono" id="stamp" aria-hidden="true">PASS</div>
+
+    <p class="hud-hint mono" id="hudHint">SCROLL — THE SECTION PLANE ADVANCES</p>
+  </div>
+
+  <!-- narrative cards -->
+  <article class="card card-hero" data-card="hero">
+    <p class="eyebrow mono">QUALITY CONTROL · NON-DESTRUCTIVE</p>
+    <h1 class="display">Seen straight<br>through.</h1>
+    <p class="lede">Before any Meridian ships, a section plane walks its full
+    length — every cavity, seam and spar checked against the build file.
+    This is unit 04-1187. Scroll, and run the inspection yourself.</p>
+  </article>
+
+  <article class="card" data-card="optics">
+    <p class="eyebrow mono">PASS 1 OF 3 · OPTICS BAY</p>
+    <h2 class="title">The lens stack, seated.</h2>
+    <p class="body-copy">The cut enters at the nose: gimbal bearings, lens
+    elements, the sensor cavity. Any gap between glass and seat shows up
+    as a void in the section — there are none.</p>
+  </article>
+
+  <article class="card" data-card="core">
+    <p class="eyebrow mono">PASS 2 OF 3 · CORE</p>
+    <h2 class="title">No voids in the heart.</h2>
+    <p class="body-copy">Mid-frame is the dense part of the profile: battery
+    cavity, harness routing, the sealed control stack. Solid section
+    everywhere the file says solid.</p>
+  </article>
+
+  <article class="card" data-card="drives">
+    <p class="eyebrow mono">PASS 3 OF 3 · DRIVES</p>
+    <h2 class="title">Spars, mounts, fastener seats.</h2>
+    <p class="body-copy">The plane exits through the arms: motor mounts and
+    folding hinges in section. The thin tails of the profile are the rotor
+    tips — exactly as drawn.</p>
+  </article>
+
+  <article class="card" data-card="verdict">
+    <p class="eyebrow mono eyebrow-pass">INSPECTION COMPLETE</p>
+    <h2 class="title">Unit 04-1187,<br>cleared for crating.</h2>
+    <p class="body-copy">Full-length section, zero deviations. Every aircraft
+    gets this pass — and every customer gets the recording.</p>
+    <a class="cta mono" href="mailto:inspection@meridian-uas.aero">REQUEST A SAMPLE QC DOSSIER →</a>
+  </article>
+</div>
+
+<!-- scroll track -->
+<div class="track" aria-hidden="true"></div>
+
+<footer class="base mono">
+  <span>MERIDIAN UAS · INSPECTION DIVISION</span>
+  <span>CLIPPING PLANES · STENCIL-BUFFER CAPS</span>
+  <span>© 2026</span>
+</footer>
+
+<script src="model.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   MERIDIAN UAS — CT section scan
+   clipping plane + stencil-buffer caps (solid cross-sections)
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("bay");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0e12);
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 10);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+scene.add(new THREE.AmbientLight(0xbfd4e0, 0.25));
+const key = new THREE.DirectionalLight(0xdce8f0, 2.0);
+key.position.set(0.7, 1.1, 0.9);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x5fd4e8, 0.7);
+rim.position.set(-0.8, 0.3, -0.9);
+scene.add(rim);
+
+/* ---------- the section plane ---------- */
+const NOSE = 0.175, TAIL = -0.185;       /* z extents incl. margin */
+const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), NOSE + 0.04);
+
+/* ============================================================
+   Model — bake world transforms into geometry (rig is static),
+   build visible meshes + stencil writers from the same buffers
+   ============================================================ */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+gltf.scene.updateMatrixWorld(true);
+
+const LIFT = 0.07; /* float the unit mid-frame, radiology-void style */
+const parts = [];
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  const geo = o.geometry.clone();
+  geo.applyMatrix4(o.matrixWorld);
+  geo.translate(0, LIFT, 0);
+  geo.computeBoundingBox();
+  parts.push({ geo, mat: o.material });
+});
+
+const rig = new THREE.Group();
+scene.add(rig);
+
+/* stencil writers: back faces increment, front faces decrement */
+function stencilPair(geo) {
+  const g = new THREE.Group();
+  for (const [side, op] of [
+    [THREE.BackSide, THREE.IncrementWrapStencilOp],
+    [THREE.FrontSide, THREE.DecrementWrapStencilOp],
+  ]) {
+    const m = new THREE.MeshBasicMaterial();
+    m.depthWrite = false;
+    m.depthTest = false;
+    m.colorWrite = false;
+    m.stencilWrite = true;
+    m.stencilFunc = THREE.AlwaysStencilFunc;
+    m.side = side;
+    m.clippingPlanes = [plane];
+    m.stencilFail = op;
+    m.stencilZFail = op;
+    m.stencilZPass = op;
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.renderOrder = 1;
+    g.add(mesh);
+  }
+  return g;
+}
+
+const ghostMat = new THREE.MeshBasicMaterial({
+  color: 0x5fd4e8, wireframe: true, transparent: true, opacity: 0.045,
+  depthWrite: false,
+});
+parts.forEach((p) => {
+  const mat = p.mat.clone();
+  mat.clippingPlanes = [plane];
+  const mesh = new THREE.Mesh(p.geo, mat);
+  rig.add(mesh);
+  rig.add(stencilPair(p.geo));
+  /* archived ghost — the airframe never leaves the screen */
+  const ghost = new THREE.Mesh(p.geo, ghostMat);
+  ghost.renderOrder = -1;
+  rig.add(ghost);
+});
+
+/* the cap — solid cross-section where stencil ≠ 0, with engineering
+   section hatching so it reads as "cut material", not "painted white" */
+const hatch = document.createElement("canvas");
+hatch.width = hatch.height = 64;
+{
+  const c = hatch.getContext("2d");
+  c.fillStyle = "#dde8ee";
+  c.fillRect(0, 0, 64, 64);
+  c.strokeStyle = "rgba(70,150,170,0.65)";
+  c.lineWidth = 3;
+  c.beginPath();
+  for (let i = -64; i < 128; i += 16) {
+    c.moveTo(i, 64);
+    c.lineTo(i + 64, 0);
+  }
+  c.stroke();
+}
+const hatchTex = new THREE.CanvasTexture(hatch);
+hatchTex.colorSpace = THREE.SRGBColorSpace;
+hatchTex.wrapS = hatchTex.wrapT = THREE.RepeatWrapping;
+hatchTex.repeat.set(34, 19);
+hatchTex.anisotropy = 8;
+
+const capMat = new THREE.MeshStandardMaterial({
+  map: hatchTex,
+  emissive: 0x9fd0e8,
+  emissiveIntensity: 0.1,
+  metalness: 0,
+  roughness: 0.85,
+  stencilWrite: true,
+  stencilRef: 0,
+  stencilFunc: THREE.NotEqualStencilFunc,
+  stencilFail: THREE.ReplaceStencilOp,
+  stencilZFail: THREE.ReplaceStencilOp,
+  stencilZPass: THREE.ReplaceStencilOp,
+});
+const cap = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.5), capMat);
+cap.position.y = LIFT + 0.0;
+cap.renderOrder = 1.1;
+cap.onAfterRender = (r) => r.clearStencil();
+scene.add(cap);
+
+/* the gantry sheet — faint cyan scan film just ahead of the cut */
+const sheet = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.62, 0.34),
+  new THREE.MeshBasicMaterial({
+    color: 0x5fd4e8, transparent: true, opacity: 0.05,
+    depthWrite: false, side: THREE.DoubleSide,
+  })
+);
+sheet.position.y = LIFT;
+scene.add(sheet);
+const frame = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.62, 0.34)),
+  new THREE.LineBasicMaterial({ color: 0x5fd4e8, transparent: true, opacity: 0.4 })
+);
+frame.position.y = LIFT;
+scene.add(frame);
+
+/* gantry rails along the sweep */
+{
+  const railGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.31, LIFT - 0.17, NOSE + 0.05), new THREE.Vector3(-0.31, LIFT - 0.17, TAIL - 0.05),
+    new THREE.Vector3(0.31, LIFT - 0.17, NOSE + 0.05), new THREE.Vector3(0.31, LIFT - 0.17, TAIL - 0.05),
+  ]);
+  scene.add(new THREE.LineSegments(railGeo, new THREE.LineBasicMaterial({ color: 0x2a3742 })));
+}
+
+/* ============================================================
+   Mass profile — vertex density along z, drawn as a film graph
+   ============================================================ */
+const BINS = 72;
+const bins = new Float32Array(BINS);
+parts.forEach((p) => {
+  const pos = p.geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const z = pos.getZ(i);
+    const t = (NOSE - z) / (NOSE - TAIL);
+    const b = Math.max(0, Math.min(BINS - 1, Math.floor(t * BINS)));
+    bins[b]++;
+  }
+});
+const binMax = Math.max(...bins);
+
+const pCanvas = $("profile");
+const pCtx = pCanvas.getContext("2d");
+function drawProfile(cut) {
+  const W = pCanvas.width, H = pCanvas.height;
+  pCtx.clearRect(0, 0, W, H);
+  pCtx.fillStyle = "rgba(221,230,236,0.75)";
+  const bw = W / BINS;
+  for (let i = 0; i < BINS; i++) {
+    const h = Math.pow(bins[i] / binMax, 0.6) * (H - 14);
+    pCtx.fillRect(i * bw, H - h, bw - 1.5, h);
+  }
+  /* cut marker */
+  const t = (NOSE - cut) / (NOSE - TAIL);
+  if (t >= 0 && t <= 1) {
+    pCtx.fillStyle = "#5fd4e8";
+    pCtx.fillRect(t * W - 1.5, 0, 3, H);
+  }
+}
+
+/* ============================================================
+   Scroll → scan choreography
+   ============================================================ */
+const SEGS = [
+  { to: 0.1,  cFrom: NOSE + 0.05, cTo: NOSE + 0.05, card: "hero",    status: "STANDBY" },
+  { to: 0.34, cFrom: NOSE + 0.05, cTo: 0.05,        card: "optics",  status: "ACQUIRING · OPTICS BAY" },
+  { to: 0.58, cFrom: 0.05,        cTo: -0.06,       card: "core",    status: "ACQUIRING · CORE" },
+  { to: 0.8,  cFrom: -0.06,       cTo: TAIL - 0.03, card: "drives",  status: "ACQUIRING · DRIVES" },
+  { to: 1.0,  cFrom: TAIL - 0.03, cTo: NOSE + 0.07, card: "verdict", status: "RESULT · PASS" },
+];
+
+const cards = {};
+document.querySelectorAll("[data-card]").forEach((el) => { cards[el.dataset.card] = el; });
+const stamp = $("stamp");
+const partRanges = parts.map((p) => [p.geo.boundingBox.min.z, p.geo.boundingBox.max.z]);
+
+let cut = NOSE + 0.05, activeCard = "hero", progress = 0;
+
+function update() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+
+  let from = 0, seg = SEGS[0];
+  for (const s of SEGS) { if (progress <= s.to) { seg = s; break; } from = s.to; seg = s; }
+  const k = (progress - from) / (seg.to - from || 1);
+  cut = seg.cFrom + (seg.cTo - seg.cFrom) * Math.min(1, Math.max(0, k));
+
+  plane.constant = cut;
+  cap.position.z = cut;
+  sheet.position.z = cut + 0.004;
+  frame.position.z = cut + 0.004;
+
+  /* readouts */
+  const mm = Math.round((NOSE - Math.min(cut, NOSE)) * 1000);
+  $("rSection").textContent = cut > NOSE ? "CLEAR" : mm + " MM FROM NOSE";
+  $("rFrame").textContent = String(Math.round(progress * 240)).padStart(3, "0");
+  const inCut = partRanges.filter(([a, b]) => a <= cut && cut <= b).length;
+  $("rParts").textContent = inCut;
+  $("rStatus").textContent = seg.status;
+  $("rStatus").classList.toggle("is-pass", seg.card === "verdict");
+  drawProfile(cut);
+
+  /* cards */
+  if (seg.card !== activeCard) {
+    if (cards[activeCard]) cards[activeCard].classList.remove("is-on");
+    activeCard = seg.card;
+    if (cards[activeCard]) cards[activeCard].classList.add("is-on");
+  }
+  stamp.classList.toggle("is-on", seg.card === "verdict" && k > 0.3);
+  $("hudHint").classList.toggle("is-off", progress > 0.06);
+
+  window.__state = () => ({
+    p: +progress.toFixed(3), cut: +cut.toFixed(4),
+    card: activeCard, parts: inCut, frame: $("rFrame").textContent,
+  });
+}
+
+addEventListener("scroll", update, { passive: true });
+cards.hero.classList.add("is-on");
+
+/* ============================================================
+   Render loop — slow drift orbit + parallax
+   ============================================================ */
+const mouse = { x: 0, tx: 0 };
+addEventListener("pointermove", (e) => { mouse.tx = (e.clientX / innerWidth) * 2 - 1; });
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const NARROW = matchMedia("(max-width: 768px)");
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  resize();
+  const t = clock.getElapsedTime();
+  mouse.x += (mouse.tx - mouse.x) * 0.04;
+  const drift = REDUCED ? 0 : Math.sin(t * 0.22) * 0.05;
+  const narrow = NARROW.matches;
+  const R = narrow ? 0.76 : 0.48;
+  /* camera on the -x flank: the nose (+z) projects screen-right,
+     matching the NOSE/TAIL chrome and the nose→tail sweep copy */
+  const ang = -0.65 + drift + mouse.x * 0.1;
+  camera.position.set(Math.sin(ang) * R, LIFT + (narrow ? 0.1 : 0.12), Math.cos(ang) * R);
+  camera.lookAt(narrow ? -0.045 : -0.105, LIFT + (narrow ? 0.035 : -0.005), 0);
+  renderer.render(scene, camera);
+});
+
+update();
+window.__loaded = true;
+</script>
+</body>
+</html>

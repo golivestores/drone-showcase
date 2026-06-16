@@ -1,0 +1,232 @@
+/* ============================================================
+   THE LATITUDE S — picture-house design system
+   charcoal · tungsten · letterbox · Marcellus titles
+   ============================================================ */
+:root {
+  --black: #070605;
+  --bone: #efe7d8;
+  --bone-dim: #8d8474;
+  --tungsten: #e8c98f;
+  --font-title: "Marcellus", serif;
+  --font-sub: "Spectral", Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--black);
+  color: var(--bone);
+  font-family: var(--font-sub);
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--tungsten); outline-offset: 4px; }
+
+#film {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.track { height: 620vh; }
+
+/* ============================================================
+   Letterbox bars
+   ============================================================ */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: clamp(48px, 9vh, 110px);
+  background: var(--black);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bar-top { top: 0; }
+.bar-bottom { bottom: 0; }
+
+.bar-brand {
+  font-family: var(--font-title);
+  font-size: 0.66rem;
+  letter-spacing: 0.5em;
+  color: var(--bone-dim);
+  transition: opacity 1s ease;
+}
+
+.bar-brand.is-off { opacity: 0; }
+
+.subtitle {
+  font-family: var(--font-sub);
+  font-style: italic;
+  font-weight: 200;
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  letter-spacing: 0.03em;
+  color: var(--bone);
+  text-align: center;
+  padding: 0 1.5rem;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+  transition: opacity 0.6s ease;
+}
+
+/* ============================================================
+   Title card
+   ============================================================ */
+.titlecard {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  text-align: center;
+  z-index: 8;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  pointer-events: none;
+  padding: 0 1.5rem;
+}
+
+.titlecard.is-on { opacity: 1; transform: none; }
+
+.titlecard-over, .titlecard-under {
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  letter-spacing: 0.5em;
+  color: var(--bone-dim);
+}
+
+.titlecard-name {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.5vw, 6rem);
+  letter-spacing: 0.14em;
+  color: var(--bone);
+  text-shadow: 0 0 60px rgba(232, 201, 143, 0.25);
+}
+
+/* ============================================================
+   End credits
+   ============================================================ */
+.credits {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+  overflow: hidden;
+  background: rgba(7, 6, 5, 0.62);
+}
+
+.credits.is-on { opacity: 1; pointer-events: auto; }
+
+.credits-roll {
+  align-self: center;
+  text-align: center;
+  will-change: transform;
+}
+
+.credits-film {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  letter-spacing: 0.18em;
+  margin-bottom: 2.2rem;
+}
+
+.credits-list {
+  display: grid;
+  gap: 1.05rem;
+}
+
+.credits-list div { display: grid; gap: 0.15rem; }
+
+.credits-list dt {
+  font-family: var(--font-title);
+  font-size: 0.56rem;
+  letter-spacing: 0.42em;
+  color: var(--bone-dim);
+}
+
+.credits-list dd {
+  font-family: var(--font-sub);
+  font-weight: 300;
+  font-size: 0.98rem;
+  letter-spacing: 0.12em;
+  color: var(--bone);
+}
+
+.credits-house {
+  margin-top: 2.4rem;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  color: var(--bone-dim);
+}
+
+.credits-cta {
+  display: inline-block;
+  margin-top: 1.6rem;
+  font-family: var(--font-title);
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  color: var(--tungsten);
+  text-decoration: none;
+  border: 1px solid rgba(232, 201, 143, 0.45);
+  border-radius: 999px;
+  padding: 0.9rem 1.9rem;
+  transition: background 0.3s, color 0.3s;
+}
+
+.credits-cta:hover { background: var(--tungsten); color: var(--black); }
+
+/* ============================================================
+   Hint
+   ============================================================ */
+.roll-hint {
+  position: fixed;
+  bottom: calc(clamp(48px, 9vh, 110px) + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  font-family: var(--font-title);
+  font-size: 0.58rem;
+  letter-spacing: 0.5em;
+  color: var(--tungsten);
+  transition: opacity 0.8s ease;
+}
+
+.roll-hint.is-off { opacity: 0; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  .bar { height: clamp(40px, 7vh, 70px); }
+
+  .subtitle { font-size: 0.85rem; }
+
+  .credits-list { gap: 0.8rem; }
+
+  .credits-list dd { font-size: 0.86rem; }
+
+  .roll-hint { bottom: calc(clamp(40px, 7vh, 70px) + 0.8rem); white-space: nowrap; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .titlecard, .credits, .bar-brand, .roll-hint, .subtitle { transition: none; }
+}

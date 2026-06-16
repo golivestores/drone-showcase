@@ -1,0 +1,5 @@
+drone/
+.DS_Store
+.claude/
+**/.DS_Store
+node_modules/

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aveline Aeronautics — A Private Unveiling</title>
+<meta name="description" content="Beneath this silk: four years, eleven prototypes, and the quietest airframe we have ever built. Pull, and meet the Sovereign.">
+<meta name="theme-color" content="#0d0b09">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 18 Q8 6 12 12 T20 8' fill='none' stroke='%23d8c39a' stroke-width='2' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="theatre"></canvas>
+
+<header class="mast">
+  <span class="mast-house">AVELINE AERONAUTICS</span>
+  <span class="mast-event">PRIVATE UNVEILING · UNIT Nº 001</span>
+</header>
+
+<!-- pre-reveal invitation -->
+<section class="invite" id="invite">
+  <h1 class="display">Tonight, the<br>sheet comes off.</h1>
+  <p class="lede">Beneath this silk: four years, eleven prototypes, and the
+  quietest airframe we have ever built.</p>
+  <div class="invite-actions">
+    <button class="cta" id="pullBtn">Pull the silk</button>
+    <span class="cta-or">— or drag the cloth yourself</span>
+  </div>
+</section>
+
+<!-- post-reveal -->
+<section class="debut" id="debut" aria-hidden="true">
+  <p class="debut-kicker">UNIT Nº 001 · FIRST SHOWING</p>
+  <h2 class="display display-sm">The Sovereign.<br><em>Flight, in evening wear.</em></h2>
+  <ul class="debut-specs">
+    <li><b>58 dB</b><span>at ten meters, full thrust</span></li>
+    <li><b>41 min</b><span>endurance, evening air</span></li>
+    <li><b>Nº 001</b><span>of a numbered series of 250</span></li>
+  </ul>
+  <a class="cta cta-line" href="mailto:salon@aveline.aero">Request a private demo</a>
+</section>
+
+<footer class="base">
+  <span>AVELINE AERONAUTICS · SALON DIVISION</span>
+  <span>HAND-WRITTEN VERLET CLOTH · SHEEN SILK</span>
+  <span>© 2026</span>
+</footer>
+
+<script src="model.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   AVELINE — silk unveiling
+   hand-written Verlet cloth: spring-mass grid, sphere collision
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = window.matchMedia("(max-width: 768px)");
+const $ = (id) => document.getElementById(id);
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("theatre");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0b09);
+scene.fog = new THREE.Fog(0x0d0b09, 1.4, 3.6);
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 10);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+scene.environmentIntensity = 0.22;
+
+/* the single spotlight — warms up after the reveal */
+const spot = new THREE.SpotLight(0xf2e3c2, 14, 4, 0.5, 0.55, 1.6);
+spot.position.set(0.15, 1.5, 0.35);
+spot.target.position.set(0, 0.08, 0);
+spot.castShadow = true;
+spot.shadow.mapSize.set(2048, 2048);
+spot.shadow.bias = -0.0004;
+scene.add(spot, spot.target);
+const fill = new THREE.AmbientLight(0xc9b48e, 0.14);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xd8c39a, 0);
+rim.position.set(-0.9, 0.4, -0.8);
+scene.add(rim);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(3, 48),
+  new THREE.MeshStandardMaterial({ color: 0x141009, roughness: 0.55, metalness: 0.1 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ============================================================
+   The aircraft — baked world geometry, blades recentred for spin
+   ============================================================ */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+gltf.scene.updateMatrixWorld(true);
+
+const rig = new THREE.Group();
+scene.add(rig);
+const worldGeos = [];
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  const geo = o.geometry.clone();
+  geo.applyMatrix4(o.matrixWorld);
+  worldGeos.push(geo);
+  const mesh = new THREE.Mesh(geo, o.material);
+  mesh.castShadow = true;
+  rig.add(mesh);
+});
+
+/* ============================================================
+   Verlet cloth — grid of points, three constraint families
+   ============================================================ */
+const N = 34;                      /* points per side */
+const SIZE = 0.58;                 /* meters */
+const SEG = SIZE / (N - 1);
+const COUNT = N * N;
+const DROP_Y = 0.26;
+
+const pos = new Float32Array(COUNT * 3);
+const prev = new Float32Array(COUNT * 3);
+const pinned = new Uint8Array(COUNT);     /* 1 = choreography pin, 2 = drag pin */
+const touching = new Uint8Array(COUNT);   /* in contact last step — wind skips these */
+const idx = (i, j) => i * N + j;
+
+const C45 = Math.SQRT1_2;
+for (let i = 0; i < N; i++) {
+  for (let j = 0; j < N; j++) {
+    const k = idx(i, j) * 3;
+    const u = (j / (N - 1) - 0.5) * SIZE;
+    const v = (i / (N - 1) - 0.5) * SIZE;
+    pos[k] = (u - v) * C45;                         /* diagonal drape */
+    pos[k + 1] = DROP_Y;
+    pos[k + 2] = (u + v) * C45;
+    prev[k] = pos[k]; prev[k + 1] = pos[k + 1]; prev[k + 2] = pos[k + 2];
+  }
+}
+
+/* constraints: structural, shear, bend */
+const cons = [];
+for (let i = 0; i < N; i++) {
+  for (let j = 0; j < N; j++) {
+    if (j + 1 < N) cons.push([idx(i, j), idx(i, j + 1), SEG]);
+    if (i + 1 < N) cons.push([idx(i, j), idx(i + 1, j), SEG]);
+    if (i + 1 < N && j + 1 < N) {
+      cons.push([idx(i, j), idx(i + 1, j + 1), SEG * Math.SQRT2]);
+      cons.push([idx(i + 1, j), idx(i, j + 1), SEG * Math.SQRT2]);
+    }
+    if (j + 2 < N) cons.push([idx(i, j), idx(i, j + 2), SEG * 2]);
+    if (i + 2 < N) cons.push([idx(i, j), idx(i + 2, j), SEG * 2]);
+  }
+}
+
+/* sphere colliders auto-derived from every part's bounding box —
+   spheres laid along each part's major axis so nothing pokes through */
+const SPHERES = [];
+worldGeos.forEach((g) => {
+  g.computeBoundingBox();
+  const c = g.boundingBox.getCenter(new THREE.Vector3());
+  const s = g.boundingBox.getSize(new THREE.Vector3());
+  if (c.y + s.y / 2 < 0.03) return;   /* the silk never reaches the belly */
+  const axes = [["x", s.x], ["y", s.y], ["z", s.z]].sort((a, b) => b[1] - a[1]);
+  const major = axes[0][0], len = axes[0][1];
+  const r = Math.max(0.02, 0.5 * Math.hypot(axes[1][1], axes[2][1]));
+  const n = Math.max(1, Math.ceil(len / (r * 1.1)));
+  for (let i = 0; i < n; i++) {
+    const p = c.clone();
+    if (n > 1) p[major] += (i / (n - 1) - 0.5) * Math.max(0, len - r);
+    SPHERES.push([p.x, p.y, p.z, r]);
+  }
+});
+
+const GRAV = -9.81;
+const DAMP = 0.985;
+const DT = 1 / 60;
+const THICK = 0.0045;
+
+let mode = "DRAPING";           /* DRAPING → DRESSED → PULLING → FLYING → REVEALED */
+let modeT = 0;
+let windOn = !REDUCED;
+let grabbed = -1, grabDepth = 0, dragDist = 0, everDragged = false;
+const pullAnchors = [];         /* {k, from:Vector3} for the choreographed pull */
+
+function step(t) {
+  if (mode === "REVEALED") return;
+  /* integrate */
+  for (let k = 0; k < COUNT; k++) {
+    if (pinned[k]) continue;
+    const a = k * 3;
+    const windy = windOn && mode === "DRESSED" && !touching[k];
+    const wx = windy ? (Math.sin(t * 1.1 + pos[a + 1] * 5 + pos[a + 2] * 3) * 0.5
+      + Math.sin(t * 0.6 + pos[a] * 7) * 0.3) * 0.15 : 0;
+    const wz = windy ? Math.sin(t * 0.8 + pos[a] * 5) * 0.07 : 0;
+    const nx = pos[a] + (pos[a] - prev[a]) * DAMP + wx * DT * DT;
+    const ny = pos[a + 1] + (pos[a + 1] - prev[a + 1]) * DAMP + GRAV * DT * DT;
+    const nz = pos[a + 2] + (pos[a + 2] - prev[a + 2]) * DAMP + wz * DT * DT;
+    prev[a] = pos[a]; prev[a + 1] = pos[a + 1]; prev[a + 2] = pos[a + 2];
+    pos[a] = nx; pos[a + 1] = ny; pos[a + 2] = nz;
+  }
+  /* constraints */
+  const colliding = mode === "DRAPING" || mode === "DRESSED" || mode === "PULLING";
+  for (let it = 0; it < 3; it++) {
+    for (let c = 0; c < cons.length; c++) {
+      const [p, q, rest] = cons[c];
+      const a = p * 3, b = q * 3;
+      let dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2];
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+      const diff = (d - rest) / d * 0.5;
+      dx *= diff; dy *= diff; dz *= diff;
+      if (!pinned[p]) { pos[a] += dx; pos[a + 1] += dy; pos[a + 2] += dz; }
+      if (!pinned[q]) { pos[b] -= dx; pos[b + 1] -= dy; pos[b + 2] -= dz; }
+    }
+    if (colliding) {
+      if (it === 0) touching.fill(0);
+      for (let k = 0; k < COUNT; k++) {
+        if (pinned[k]) continue;
+        const a = k * 3;
+        for (let s = 0; s < SPHERES.length; s++) {
+          const [sx, sy, sz, sr] = SPHERES[s];
+          const dx = pos[a] - sx, dy = pos[a + 1] - sy, dz = pos[a + 2] - sz;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          const r = sr + THICK;
+          if (d2 < r * r && d2 > 1e-9) {
+            const d = Math.sqrt(d2);
+            const f = (r - d) / d;
+            pos[a] += dx * f; pos[a + 1] += dy * f; pos[a + 2] += dz * f;
+            /* STATIC friction: roll back this step's tangential slip at the
+               position level — velocity damping alone cannot stop the
+               gravity-projection downhill creep */
+            const nx = dx / d, ny = dy / d, nz = dz / d;
+            const mvx = pos[a] - prev[a], mvy = pos[a + 1] - prev[a + 1], mvz = pos[a + 2] - prev[a + 2];
+            const dn = mvx * nx + mvy * ny + mvz * nz;
+            pos[a] -= (mvx - dn * nx) * 0.92;
+            pos[a + 1] -= (mvy - dn * ny) * 0.92;
+            pos[a + 2] -= (mvz - dn * nz) * 0.92;
+            prev[a] += (pos[a] - prev[a]) * 0.9;
+            prev[a + 1] += (pos[a + 1] - prev[a + 1]) * 0.9;
+            prev[a + 2] += (pos[a + 2] - prev[a + 2]) * 0.9;
+            touching[k] = 1;
+          }
+        }
+        if (pos[a + 1] < THICK) {
+          pos[a + 1] = THICK;
+          /* static floor friction: roll back lateral slip */
+          pos[a] -= (pos[a] - prev[a]) * 0.92;
+          pos[a + 2] -= (pos[a + 2] - prev[a + 2]) * 0.92;
+          prev[a] = pos[a] - (pos[a] - prev[a]) * 0.1;
+          prev[a + 2] = pos[a + 2] - (pos[a + 2] - prev[a + 2]) * 0.1;
+          touching[k] = 1;
+        }
+      }
+    }
+  }
+}
+
+/* ---------- cloth mesh ---------- */
+const clothGeo = new THREE.BufferGeometry();
+clothGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+{
+  const tris = [];
+  for (let i = 0; i < N - 1; i++) {
+    for (let j = 0; j < N - 1; j++) {
+      tris.push(idx(i, j), idx(i + 1, j), idx(i, j + 1));
+      tris.push(idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1));
+    }
+  }
+  clothGeo.setIndex(tris);
+}
+const clothMat = new THREE.MeshPhysicalMaterial({
+  color: 0x42091a,
+  sheen: 1.0,
+  sheenColor: 0xc97e85,
+  sheenRoughness: 0.42,
+  roughness: 0.62,
+  side: THREE.DoubleSide,
+  transparent: true,
+});
+const cloth = new THREE.Mesh(clothGeo, clothMat);
+cloth.castShadow = true;
+scene.add(cloth);
+
+/* ============================================================
+   The reveal
+   ============================================================ */
+const debut = $("debut");
+const invite = $("invite");
+let spin = 0, lift = 0;
+
+function startPull() {
+  if (mode !== "DRESSED" && mode !== "DRAPING") return;
+  mode = "PULLING";
+  modeT = 0;
+  grabbed = -1;
+  windOn = false;
+  /* pin the back edge (high-z row) and fly it up and away */
+  for (let j = 0; j < N; j += 1) {
+    const k = idx(N - 1, j);
+    pinned[k] = 1;
+    pullAnchors.push({ k, from: new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]) });
+  }
+  invite.classList.add("is-gone");
+}
+
+function finishReveal() {
+  mode = "REVEALED";
+  cloth.visible = false;
+  debut.setAttribute("aria-hidden", "false");
+  debut.classList.add("is-on");
+  document.body.classList.add("is-revealed");
+}
+
+$("pullBtn").addEventListener("click", startPull);
+
+/* drag the cloth: grab the nearest point, pull; far enough = unveiling */
+const ndc = new THREE.Vector2();
+const v3 = new THREE.Vector3();
+canvas.addEventListener("pointerdown", (e) => {
+  if (mode !== "DRESSED") return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  let best = -1, bestD = 0.12;
+  for (let k = 0; k < COUNT; k++) {
+    v3.set(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]).project(camera);
+    const d = Math.hypot(v3.x - ndc.x, v3.y - ndc.y);
+    if (d < bestD) { bestD = d; best = k; }
+  }
+  if (best >= 0) {
+    grabbed = best;
+    pinned[best] = 2;
+    v3.set(pos[best * 3], pos[best * 3 + 1], pos[best * 3 + 2]).project(camera);
+    grabDepth = v3.z;
+    dragDist = 0;
+    canvas.setPointerCapture(e.pointerId);
+  }
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (grabbed < 0) return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  v3.set(ndc.x, ndc.y, grabDepth).unproject(camera);
+  const a = grabbed * 3;
+  everDragged = true;
+  dragDist += Math.hypot(v3.x - pos[a], v3.y - pos[a + 1], v3.z - pos[a + 2]);
+  pos[a] = v3.x; pos[a + 1] = Math.max(v3.y, 0.01); pos[a + 2] = v3.z;
+  prev[a] = pos[a]; prev[a + 1] = pos[a + 1]; prev[a + 2] = pos[a + 2];
+  if (dragDist > 0.15) {
+    pinned[grabbed] = 0;
+    grabbed = -1;
+    startPull();
+  }
+});
+const release = () => {
+  if (grabbed >= 0) { pinned[grabbed] = 0; grabbed = -1; }
+};
+canvas.addEventListener("pointerup", release);
+canvas.addEventListener("pointercancel", release);
+
+/* ============================================================
+   Loop
+   ============================================================ */
+const mouse = { x: 0, tx: 0 };
+addEventListener("pointermove", (e) => {
+  if (grabbed < 0) mouse.tx = (e.clientX / innerWidth) * 2 - 1;
+});
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const clock = new THREE.Clock();
+let acc = 0;
+renderer.setAnimationLoop(() => {
+  resize();
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  modeT += dt;
+
+  if (mode === "DRAPING" && modeT > 1.6) { mode = "DRESSED"; modeT = 0; }
+
+  /* if the visitor has dragged the silk off the aircraft, that counts —
+     but never auto-unveil a cloth nobody has touched */
+  if (mode === "DRESSED" && modeT > 1 && everDragged) {
+    let covered = 0;
+    for (let k = 0; k < COUNT; k += 4) if (pos[k * 3 + 1] > 0.06) covered++;
+    if (covered / (COUNT / 4) < 0.12) { release(); startPull(); }
+  }
+
+  if (mode === "PULLING") {
+    const k = Math.min(1, modeT / 1.5);
+    const e = k * k * (3 - 2 * k);
+    for (const a of pullAnchors) {
+      const i3 = a.k * 3;
+      pos[i3] = a.from.x + e * 0.25;
+      pos[i3 + 1] = a.from.y + e * 0.85 + Math.sin(e * Math.PI) * 0.1;
+      pos[i3 + 2] = a.from.z + e * 1.15;
+      prev[i3] = pos[i3]; prev[i3 + 1] = pos[i3 + 1]; prev[i3 + 2] = pos[i3 + 2];
+    }
+    if (k >= 1) {
+      for (const a of pullAnchors) pinned[a.k] = 0;
+      /* hand the edge its exit velocity */
+      for (const a of pullAnchors) {
+        const i3 = a.k * 3;
+        prev[i3] = pos[i3] - 0.012;
+        prev[i3 + 1] = pos[i3 + 1] - 0.01;
+        prev[i3 + 2] = pos[i3 + 2] - 0.03;
+      }
+      pullAnchors.length = 0;
+      mode = "FLYING";
+      modeT = 0;
+    }
+  }
+
+  if (mode === "FLYING") {
+    clothMat.opacity = Math.max(0, 1 - modeT / 1.4);
+    if (modeT > 1.5) finishReveal();
+  }
+
+  if (mode !== "REVEALED") {
+    /* fixed-timestep physics — identical cloth behaviour on 60 and 120 Hz */
+    acc = Math.min(acc + dt, 3 * DT);
+    while (acc >= DT) { step(t); acc -= DT; }
+    clothGeo.attributes.position.needsUpdate = true;
+    clothGeo.computeVertexNormals();
+  } else {
+    /* the aircraft rises and turns — a jewel on its pedestal */
+    spin = Math.min(spin + dt * 0.5, 1);
+    lift = Math.min(lift + dt * 0.025, 0.05);
+    rig.rotation.y += dt * 0.3 * spin;
+    rig.position.y = lift + Math.sin(t * 1.1) * 0.004;
+    spot.intensity = Math.min(spot.intensity + dt * 10, 26);
+    rim.intensity = Math.min(rim.intensity + dt * 0.8, 1.6);
+    scene.environmentIntensity = Math.min(scene.environmentIntensity + dt * 0.3, 0.55);
+  }
+
+  mouse.x += (mouse.tx - mouse.x) * 0.04;
+  const narrow = NARROW.matches;
+  const R = narrow ? 0.92 : 0.66;
+  const ang = 0.5 + mouse.x * 0.08;
+  camera.position.set(Math.sin(ang) * R, narrow ? 0.38 : 0.29, Math.cos(ang) * R);
+  camera.lookAt(narrow ? -0.02 : -0.17, narrow ? -0.01 : 0.09, 0);
+  renderer.render(scene, camera);
+
+  window.__state = () => {
+    let my = 0, bad = false;
+    for (let k = 0; k < COUNT; k++) {
+      const y = pos[k * 3 + 1];
+      my += y;
+      if (!Number.isFinite(y)) bad = true;
+    }
+    return {
+      mode, clothMeanY: +(my / COUNT).toFixed(4), nan: bad,
+      spin: +rig.rotation.y.toFixed(2), revealed: mode === "REVEALED",
+      opacity: +clothMat.opacity.toFixed(2), everDragged,
+    };
+  };
+});
+
+window.__loaded = true;
+</script>
+</body>
+</html>

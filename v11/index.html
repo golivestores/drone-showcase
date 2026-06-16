@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alto Proving Ground — Try to Make Us Miss</title>
+<meta name="description" content="A live physics sandbox: our autopilot lands a drone on a pad while you crank the wind. Rapier physics, compiled to WebAssembly, running in your tab.">
+<meta name="theme-color" content="#dfe9f2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%23ff5a1f' stroke-width='2'/><path d='M7 12h10M12 7v10' stroke='%23ff5a1f' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Azeret+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="strip">
+  <a class="strip-mark" href="#top">ALTO<span class="strip-x">✕</span>PROVING GROUND</a>
+  <span class="strip-sub mono">WINDBOX 01 · RAPIER PHYSICS · WASM</span>
+  <span class="engine mono" id="engineBadge">PHYSICS: LOADING…</span>
+</header>
+
+<main id="top">
+
+  <!-- ============ PITCH ============ -->
+  <section class="pitch">
+    <p class="kicker mono">A LIVE PHYSICS SANDBOX · NOT A VIDEO</p>
+    <h1 class="h1">Try to make<br>us <em>miss.</em></h1>
+    <p class="lede">
+      Below, our autopilot is landing a drone on a pad, over and over, in a
+      real rigid-body simulation. You control the weather. Crank the wind,
+      add gusts — the controller fights back. Knock the crates around
+      while you're at it.
+    </p>
+  </section>
+
+  <!-- ============ WINDBOX ============ -->
+  <section class="box" id="windbox">
+    <div class="rig">
+      <canvas id="range"></canvas>
+
+      <aside class="panel">
+        <header class="panel-head mono">WEATHER DESK</header>
+
+        <label class="ctl">
+          <span class="ctl-row mono"><i>WIND</i><b><span id="windVal">6</span> M/S</b></span>
+          <input type="range" id="windSlider" min="0" max="20" step="0.5" value="6">
+        </label>
+
+        <label class="ctl">
+          <span class="ctl-row mono"><i>GUSTS</i><b><span id="gustVal">40</span> %</b></span>
+          <input type="range" id="gustSlider" min="0" max="100" step="5" value="40">
+        </label>
+
+        <button class="btn-launch" id="relaunch">RELAUNCH ↺</button>
+
+        <div class="tele mono">
+          <span><i>STATUS</i><b id="tStatus">BOOTING</b></span>
+          <span><i>GROUNDSPEED</i><b><span id="tSpeed">0.0</span> M/S</b></span>
+          <span><i>TILT</i><b><span id="tTilt">0</span>°</b></span>
+        </div>
+
+        <footer class="score mono">
+          <span class="score-clean">CLEAN <b id="cClean">0</b></span>
+          <span class="score-rough">ROUGH <b id="cRough">0</b></span>
+        </footer>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ FACTS ============ -->
+  <section class="facts">
+    <div class="fact">
+      <h3>Real physics, not animation</h3>
+      <p>Rapier — a Rust rigid-body engine compiled to WebAssembly — steps
+      this world sixty times a second. The drone is a body with mass; the
+      wind is a force; the landing is earned.</p>
+    </div>
+    <div class="fact">
+      <h3>The controller is the product</h3>
+      <p>The same loop runs here and on the aircraft: hold position, fight
+      the gust, bleed altitude, commit. Watch the tilt readout as the wind
+      rises — that's the controller leaning into it.</p>
+    </div>
+    <div class="fact">
+      <h3>It will miss eventually</h3>
+      <p>Past 16 m/s the wind wins more rounds. We publish that number
+      instead of hiding it — every aircraft has a limit, and you should
+      know yours before the weather finds it.</p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="book">
+    <h2 class="h1 h1-center">Watch it land<br><em>for real.</em></h2>
+    <p class="lede lede-center">
+      A live demonstration at our proving ground — wind machine included.
+      Bring your worst weather day.
+    </p>
+    <a class="btn-cta" href="mailto:range@altoaerial.com">Book a range day</a>
+    <p class="book-note mono">RANGE@ALTOAERIAL.COM · WE FLY, YOU HOLD THE ANEMOMETER</p>
+  </section>
+
+  <footer class="base mono">
+    <span>ALTO PROVING GROUND · WINDBOX 01</span>
+    <span>RAPIER · WEBASSEMBLY · THREE.JS</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   WINDBOX 01 — Rapier (WASM) rigid bodies + PD flight controller
+   The visitor is the weather; the autopilot is the show.
+   ============================================================ */
+import * as THREE from "three";
+import RAPIER from "@dimforge/rapier3d-compat";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (id) => document.getElementById(id);
+
+const PAD_R = 2.0;
+
+await RAPIER.init();
+$("engineBadge").textContent = "PHYSICS: RAPIER · WASM";
+
+/* ============================================================
+   three.js scene — bright proving-ground look
+   ============================================================ */
+const canvas = $("range");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe9f2);
+scene.fog = new THREE.Fog(0xdfe9f2, 30, 80);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+camera.position.set(9.5, 6.5, 11.5);
+
+scene.add(new THREE.AmbientLight(0xeef4ff, 0.75));
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+sun.position.set(10, 16, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
+sun.shadow.camera.top = 14; sun.shadow.camera.bottom = -14;
+scene.add(sun);
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(40, 48),
+  new THREE.MeshStandardMaterial({ color: 0xb9c8d4, roughness: 0.95 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* landing pad */
+const pad = new THREE.Mesh(
+  new THREE.CylinderGeometry(PAD_R, PAD_R, 0.2, 48),
+  new THREE.MeshStandardMaterial({ color: 0xf2f5f7, roughness: 0.7 })
+);
+pad.position.y = 0.1;
+pad.receiveShadow = true;
+pad.castShadow = true;
+scene.add(pad);
+const padRing = new THREE.Mesh(
+  new THREE.TorusGeometry(PAD_R * 0.72, 0.05, 10, 64),
+  new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.5 })
+);
+padRing.rotation.x = Math.PI / 2;
+padRing.position.y = 0.21;
+scene.add(padRing);
+
+/* ============================================================
+   Rapier world
+   ============================================================ */
+const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+
+world.createCollider(RAPIER.ColliderDesc.cuboid(40, 0.5, 40).setTranslation(0, -0.5, 0).setFriction(1.0));
+world.createCollider(RAPIER.ColliderDesc.cylinder(0.1, PAD_R).setTranslation(0, 0.1, 0).setFriction(1.0));
+
+/* crates to knock about */
+const crates = [];
+const crateGeo = new THREE.BoxGeometry(0.7, 0.7, 0.7);
+const crateMat = new THREE.MeshStandardMaterial({ color: 0xc98a4b, roughness: 0.8 });
+[[3.1, 0.36, 1.2], [3.1, 1.08, 1.25], [-2.6, 0.36, -2.2], [2.4, 0.36, -2.8], [-3.2, 0.36, 1.8]].forEach(([x, y, z]) => {
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z));
+  world.createCollider(
+    RAPIER.ColliderDesc.cuboid(0.35, 0.35, 0.35).setDensity(0.35).setFriction(0.7).setRestitution(0.15),
+    body
+  );
+  const mesh = new THREE.Mesh(crateGeo, crateMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  crates.push({ body, mesh });
+});
+
+/* the aircraft: one rigid body, an orange quad on top */
+const droneBody = world.createRigidBody(
+  RAPIER.RigidBodyDesc.dynamic().setTranslation(2, 8, -2).setLinearDamping(0.12).setAngularDamping(0.9)
+);
+world.createCollider(
+  RAPIER.ColliderDesc.cuboid(0.55, 0.13, 0.55).setDensity(1.4).setFriction(0.9).setRestitution(0.05),
+  droneBody
+);
+const droneMass = droneBody.mass();
+
+const drone = new THREE.Group();
+{
+  const orange = new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: 0.45 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2b3640, roughness: 0.5 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.62), orange);
+  body.castShadow = true;
+  drone.add(body);
+  [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sz]) => {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.09), dark);
+    arm.position.set(sx * 0.42, 0.02, sz * 0.42);
+    arm.rotation.y = -sx * sz * Math.PI / 4;
+    arm.castShadow = true;
+    drone.add(arm);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.3, 20),
+      new THREE.MeshBasicMaterial({ color: 0x2b3640, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(sx * 0.66, 0.1, sz * 0.66);
+    drone.add(disc);
+  });
+}
+scene.add(drone);
+
+/* ============================================================
+   Flight controller + weather
+   ============================================================ */
+const ui = {
+  wind: $("windSlider"), gust: $("gustSlider"),
+  windVal: $("windVal"), gustVal: $("gustVal"),
+  status: $("tStatus"), speed: $("tSpeed"), tilt: $("tTilt"),
+  clean: $("cClean"), rough: $("cRough"),
+};
+ui.wind.addEventListener("input", () => { ui.windVal.textContent = ui.wind.value; });
+ui.gust.addEventListener("input", () => { ui.gustVal.textContent = ui.gust.value; });
+
+const score = { clean: 0, rough: 0 };
+let mode = "HOVER";       // HOVER → DESCEND → LANDED → (relaunch)
+let ySet = 6;
+let modeT = 0;
+const windDir = new THREE.Vector3(1, 0, 0.35).normalize();
+
+function spawn() {
+  const a = Math.random() * Math.PI * 2;
+  const r = 3 + Math.random() * 2;
+  droneBody.setTranslation({ x: Math.cos(a) * r, y: 7.5 + Math.random() * 1.5, z: Math.sin(a) * r }, true);
+  droneBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  droneBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  droneBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  mode = "HOVER";
+  ySet = 6;
+  modeT = 0;
+}
+$("relaunch").addEventListener("click", spawn);
+
+const upWorld = new THREE.Vector3();
+const q = new THREE.Quaternion();
+
+function control(dt, t) {
+  const pos = droneBody.translation();
+  const vel = droneBody.linvel();
+  const ang = droneBody.angvel();
+
+  /* weather: base + two-sine gusts */
+  const gust = +ui.gust.value / 100;
+  const windNow = +ui.wind.value * (1 + gust * 0.45 * (Math.sin(t * 1.3) + Math.sin(t * 2.9 + 1.7)) * 0.5);
+  /* drag force, capped — losing should look like a struggle, not a launch */
+  const windF = windDir.clone().multiplyScalar(Math.min(0.022 * windNow * windNow, 3.4));
+
+  /* attitude error */
+  q.set(...[droneBody.rotation().x, droneBody.rotation().y, droneBody.rotation().z, droneBody.rotation().w]);
+  upWorld.set(0, 1, 0).applyQuaternion(q);
+  const tiltDeg = Math.acos(Math.min(1, Math.max(-1, upWorld.y))) * 180 / Math.PI;
+
+  /* state machine */
+  modeT += dt;
+  const distXZ = Math.hypot(pos.x, pos.z);
+  if (mode === "HOVER" && ((modeT > 1.2 && distXZ < 1.0 && Math.abs(pos.y - ySet) < 0.8) || modeT > 7)) {
+    /* lined up — or out of patience: commit to the approach either way */
+    mode = "DESCEND"; modeT = 0;
+  } else if (mode === "DESCEND") {
+    ySet = Math.max(0.45, ySet - 1.1 * dt);
+    const sp = Math.hypot(vel.x, vel.y, vel.z);
+    if (pos.y < 0.55 && sp < 0.9) {
+      mode = "LANDED"; modeT = 0;
+      if (distXZ < PAD_R * 0.85 && tiltDeg < 12) { score.clean++; ui.clean.textContent = score.clean; }
+      else { score.rough++; ui.rough.textContent = score.rough; }
+    }
+  } else if (mode === "LANDED" && modeT > 2.6) {
+    spawn();
+  }
+  /* tip-over or blown off the range = rough + respawn */
+  if ((mode !== "LANDED" && tiltDeg > 75 && pos.y < 1.2 && modeT > 1) ||
+      distXZ > 22 || pos.y > 24) {
+    score.rough++; ui.rough.textContent = score.rough;
+    spawn();
+  }
+
+  /* forces */
+  droneBody.resetForces(true);
+  droneBody.resetTorques(true);
+
+  if (mode !== "LANDED") {
+    const g = 9.81 * droneMass;
+    let fy = g + 4.2 * (ySet - pos.y) - 3.0 * vel.y;
+    fy = Math.min(Math.max(fy, 0), 3 * g);
+
+    let fx = -2.6 * pos.x - 2.2 * vel.x;
+    let fz = -2.6 * pos.z - 2.2 * vel.z;
+    const fmag = Math.hypot(fx, fz);
+    const maxLat = 2.6;
+    if (fmag > maxLat) { fx *= maxLat / fmag; fz *= maxLat / fmag; }
+
+    droneBody.addForce({ x: fx + windF.x, y: fy, z: fz + windF.z }, true);
+
+    /* level out: torque along up × target, damped */
+    const tq = new THREE.Vector3().crossVectors(upWorld, new THREE.Vector3(0, 1, 0)).multiplyScalar(0.55);
+    droneBody.addTorque({ x: tq.x - ang.x * 0.18, y: -ang.y * 0.12, z: tq.z - ang.z * 0.18 }, true);
+  } else {
+    droneBody.addForce({ x: windF.x * 0.4, y: 0, z: windF.z * 0.4 }, true);
+  }
+
+  /* wind nudges the crates (lightly — they should tumble, not fly) */
+  const crateF = Math.min(windF.length() * 0.15, 0.5);
+  const cfx = windDir.x * crateF, cfz = windDir.z * crateF;
+  crates.forEach(({ body }) => {
+    body.resetForces(true);
+    body.addForce({ x: cfx, y: 0, z: cfz }, true);
+  });
+
+  /* telemetry */
+  ui.status.textContent = mode === "LANDED"
+    ? "TOUCHDOWN ✓"
+    : mode === "DESCEND" ? "ON FINAL" : "HOLDING";
+  ui.speed.textContent = Math.hypot(vel.x, vel.y, vel.z).toFixed(1);
+  ui.tilt.textContent = Math.round(tiltDeg);
+
+  return windNow;
+}
+
+/* verification hook */
+window.__state = () => ({ mode, clean: score.clean, rough: score.rough });
+
+/* ============================================================
+   Loop — fixed-step physics, rendered every frame
+   ============================================================ */
+const mouse = { x: 0, tx: 0 };
+if (!REDUCED) {
+  window.addEventListener("pointermove", (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+  });
+}
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const clock = new THREE.Clock();
+let acc = 0;
+const STEP = 1 / 60;
+
+renderer.setAnimationLoop(() => {
+  resize();
+  const dt = Math.min(clock.getDelta(), 0.1);
+  const t = clock.elapsedTime;
+
+  acc += dt;
+  while (acc >= STEP) {
+    control(STEP, t);
+    world.step();
+    acc -= STEP;
+  }
+
+  /* sync meshes */
+  const p = droneBody.translation();
+  const r = droneBody.rotation();
+  drone.position.set(p.x, p.y, p.z);
+  drone.quaternion.set(r.x, r.y, r.z, r.w);
+  crates.forEach(({ body, mesh }) => {
+    const cp = body.translation(), cr = body.rotation();
+    mesh.position.set(cp.x, cp.y, cp.z);
+    mesh.quaternion.set(cr.x, cr.y, cr.z, cr.w);
+  });
+
+  mouse.x += (mouse.tx - mouse.x) * 0.04;
+  camera.position.x = 9.5 + mouse.x * 1.6;
+  camera.lookAt(0, 1.4, 0);
+
+  renderer.render(scene, camera);
+});
+
+spawn();
+</script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangar 18 — Walk the Gallery</title>
+<meta name="description" content="Seventeen complete homepages for one drone company, hung as seventeen glowing frames in a dark hangar. Scroll to walk the corridor; step into any of them.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text x='1' y='17' font-family='sans-serif' font-weight='800' font-size='11'>18</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="hall"></canvas>
+<div class="flash" id="flash"></div>
+
+<header class="mast">
+  <a class="mast-mark" href="#top">HANGAR&nbsp;<b>18</b></a>
+  <span class="mast-sub">SEVENTEEN SHIPS ON THE WALL</span>
+  <span class="mast-count" id="count">—</span>
+</header>
+
+<nav class="dots" id="dots" aria-label="Versions"></nav>
+
+<section class="ov ov-intro is-on" id="ovIntro">
+  <h1 class="intro-h">Walk the<br><em>hangar.</em></h1>
+  <p class="intro-p">Seventeen complete homepages for one drone company hang
+  here as seventeen lit frames — same aircraft, maximally different souls.
+  Scroll to walk the corridor. Click any frame to step inside it.</p>
+  <p class="intro-cue">SCROLL ↓</p>
+</section>
+
+<aside class="card" id="card" aria-live="polite">
+  <p class="card-no" id="cardNo"></p>
+  <h2 class="card-name" id="cardName"></h2>
+  <p class="card-line" id="cardLine"></p>
+  <p class="card-tech" id="cardTech"></p>
+  <a class="card-enter" id="cardEnter" href="#">STEP INSIDE →</a>
+</aside>
+
+<section class="ov ov-outro" id="ovOutro">
+  <h2 class="outro-h">The fleet, in full.</h2>
+  <div class="outro-grid" id="outroGrid"></div>
+  <p class="outro-foot">BUILT V1–V17 · THREE.JS / GSAP / WEBGPU / SPLATS / TRANSFORMERS.JS / RAPIER / MODEL-VIEWER / STENCIL / VERLET / EFFECTCOMPOSER<br>
+  V13 LIVE IN AR AT <a href="https://edwaryhu.github.io/scale-one-ar/">EDWARYHU.GITHUB.IO/SCALE-ONE-AR</a> · © 2026</p>
+</section>
+
+<div class="track" aria-hidden="true" id="track"></div>
+
+<script src="model.js"></script>
+<script src="frames.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+/* ============================================================
+   HANGAR 18 — the gallery tunnel
+   17 lit frames in a dark corridor; the aircraft leads the walk
+   ============================================================ */
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = window.matchMedia("(max-width: 768px)");
+const $ = (id) => document.getElementById(id);
+
+const VERSIONS = [
+  { no: "01", name: "Vesper Aero", line: "Night space, ships and stars — where it all began.", tech: "THREE r147 UMD · GSAP SCROLLTRIGGER", href: "../index.html", accent: "#8fb4ff" },
+  { no: "02", name: "Astrolabe", line: "A blueprint that breathes — the aircraft as a drawing.", tech: "EDGESGEOMETRY · EXPLODED VIEW", href: "../v2/index.html", accent: "#9fd0ff" },
+  { no: "03", name: "Murmur & Co.", line: "Fourteen thousand particles learning to be a drone.", tech: "MORPH SHADER · PARTICLES", href: "../v3/index.html", accent: "#ffb37a" },
+  { no: "04", name: "Alto Aerial", line: "Broad daylight, a fleet in formation, one breaks away.", tech: "INSTANCEDMESH · CAMERA PATH", href: "../v4/index.html", accent: "#2569b5" },
+  { no: "05", name: "KELVIN°", line: "The world as heat — terrain, anomalies, a scanning eye.", tech: "FBM TERRAIN · INFERNO COLORMAP", href: "../v5/index.html", accent: "#f07f2e" },
+  { no: "06", name: "Magpie Works", line: "One bit is enough: the whole site dithered to B&W.", tech: "BAYER DITHER POST · 1-BIT", href: "../v6/index.html", accent: "#babdc4" },
+  { no: "07", name: "Atelier Vol", line: "A dark gallery, one warm spot, a machine like sculpture.", tech: "PMREM PBR · DRAG TURNTABLE", href: "../v7/index.html", accent: "#d8c39a" },
+  { no: "08", name: "Murmur Labs", line: "A million particles on the GPU; the drone conducts.", tech: "WEBGPU / TSL · COMPUTE", href: "../v8/index.html", accent: "#5fd4e8" },
+  { no: "09", name: "Groundtruth", line: "A real place, photographed into a million gaussians.", tech: "GAUSSIAN SPLATTING · SPARK", href: "../v9/index.html", accent: "#f5c543" },
+  { no: "10", name: "Spotter", line: "The page runs a neural net; it can see you back.", tech: "TRANSFORMERS.JS · YOLOS", href: "../v10/index.html", accent: "#43e08b" },
+  { no: "11", name: "Alto Proving Ground", line: "Real physics, real wind — watch it fight to stay level.", tech: "RAPIER WASM · PD CONTROLLER", href: "../v11/index.html", accent: "#c97f3d" },
+  { no: "12", name: "Field Strip", line: "Comes apart on purpose — 25 parts, one hex key.", tech: "RAPIER SHATTER · CONVEX HULLS", href: "../v12/index.html", accent: "#d92b2b" },
+  { no: "13", name: "Scale One", line: "Sold at actual size — place it on your desk in AR.", tech: "MODEL-VIEWER · WEBXR / AR", href: "../v13/index.html", accent: "#74b88e" },
+  { no: "14", name: "Coachwork Aero", line: "Specify yours: shell, metalwork, finish, engraving.", tech: "RUNTIME MATERIALS · DECALS", href: "../v14/index.html", accent: "#c9a86a" },
+  { no: "15", name: "Meridian UAS", line: "Before any aircraft ships, it is seen straight through.", tech: "CLIPPING · STENCIL CAPS", href: "../v15/index.html", accent: "#5fd4e8" },
+  { no: "16", name: "Aveline Aeronautics", line: "Tonight, the sheet comes off — silk and a spotlight.", tech: "VERLET CLOTH · SHEEN SILK", href: "../v16/index.html", accent: "#d8c39a" },
+  { no: "17", name: "The Latitude S", line: "A four-minute film: focus pulled from blade to lens.", tech: "EFFECTCOMPOSER · BOKEH", href: "../v17/index.html", accent: "#e8c98f" },
+];
+const N = VERSIONS.length;
+const SPACING = 2.3;
+const INSET = 4.0;   /* dark runway before the first frame */
+const LOOK = 2.7;    /* a frame reads best this far ahead */
+const EYE = 1.45;
+
+/* ---------- renderer / scene ---------- */
+const canvas = $("hall");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0a0c);
+scene.fog = new THREE.Fog(0x0a0a0c, 4, 13);
+
+const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 40);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+scene.environmentIntensity = 0.18;
+
+scene.add(new THREE.AmbientLight(0x9aa3b8, 0.22));
+const key = new THREE.DirectionalLight(0xcfd8e8, 0.7);
+key.position.set(2, 6, 3);
+scene.add(key);
+
+/* concrete floor + guide line */
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 80),
+  new THREE.MeshStandardMaterial({ color: 0x121215, roughness: 0.55, metalness: 0.25 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.z = -25;
+floor.receiveShadow = true;
+scene.add(floor);
+
+{
+  const dashes = [];
+  for (let z = 2; z > -N * SPACING - 6; z -= 0.7) {
+    dashes.push(new THREE.Vector3(0, 0.002, z), new THREE.Vector3(0, 0.002, z - 0.32));
+  }
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(dashes);
+  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x2c2f38 })));
+}
+
+/* drifting dust */
+{
+  const D = 500;
+  const dp = new Float32Array(D * 3);
+  for (let i = 0; i < D; i++) {
+    dp[i * 3] = (Math.random() - 0.5) * 8;
+    dp[i * 3 + 1] = Math.random() * 4;
+    dp[i * 3 + 2] = -Math.random() * (N * SPACING + 10) + 3;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(dp, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({
+    color: 0x6b7488, size: 0.012, transparent: true, opacity: 0.5,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  })));
+}
+
+/* ============================================================
+   The seventeen frames
+   ============================================================ */
+const loader = new THREE.TextureLoader();
+const frames = [];
+const FW = 1.7, FH = FW * (640 / 1024);
+
+VERSIONS.forEach((v, i) => {
+  const side = i % 2 === 0 ? -1 : 1;
+  const z = -(i + 1) * SPACING - INSET;
+  const x = side * 1.18;
+  const g = new THREE.Group();
+  g.position.set(x, EYE + 0.04, z);
+  g.rotation.y = -side * 0.42;
+
+  /* glow backing */
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(FW + 0.1, FH + 0.1),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(v.accent), transparent: true, opacity: 0.5 })
+  );
+  glow.position.z = -0.012;
+  g.add(glow);
+
+  /* the artwork */
+  const tex = loader.load(window.FRAMES[i]);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const art = new THREE.Mesh(
+    new THREE.PlaneGeometry(FW, FH),
+    new THREE.MeshBasicMaterial({ map: tex })
+  );
+  art.userData.index = i;
+  g.add(art);
+
+  /* light pool under the frame */
+  const pool = new THREE.Mesh(
+    new THREE.CircleGeometry(0.65, 32),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(v.accent), transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(x, 0.004, z + 0.18);
+  scene.add(pool);
+
+  scene.add(g);
+  frames.push({ group: g, art, glow, pool, z, x, side, v });
+});
+
+/* ============================================================
+   The aircraft — walks the corridor ahead of you
+   ============================================================ */
+const gltf = await new Promise((res, rej) =>
+  new GLTFLoader().parse(JSON.stringify(window.DRONE_GLTF), "", res, rej));
+gltf.scene.updateMatrixWorld(true);
+const rig = new THREE.Group();
+gltf.scene.traverse((o) => {
+  if (!o.isMesh) return;
+  const geo = o.geometry.clone();
+  geo.applyMatrix4(o.matrixWorld);
+  const mesh = new THREE.Mesh(geo, o.material);
+  mesh.castShadow = true;
+  rig.add(mesh);
+});
+rig.scale.setScalar(1.6);
+scene.add(rig);
+
+const droneSpot = new THREE.SpotLight(0xbfd0ec, 5, 7, 0.5, 0.6, 1.4);
+droneSpot.castShadow = true;
+scene.add(droneSpot, droneSpot.target);
+
+/* ============================================================
+   Scroll → walk
+   ============================================================ */
+$("track").style.height = (N + 2) * 100 + "vh";
+const Z0 = LOOK - INSET, Z1 = Z0 - SPACING * (N + 1);
+const pathX = (z) => Math.sin(z * 0.33) * 0.3;
+
+let targetP = 0, p = 0, currentIdx = -1, flying = false;
+
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  targetP = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+}
+addEventListener("scroll", onScroll, { passive: true });
+
+function setCard(i) {
+  if (i === currentIdx) return;
+  currentIdx = i;
+  const inHall = i >= 0 && i < N;
+  $("card").classList.toggle("is-on", inHall);
+  $("count").textContent = inHall ? VERSIONS[i].no + " / 17" : "—";
+  document.querySelectorAll(".dots a").forEach((d, k) => d.classList.toggle("is-on", k === i));
+  if (inHall) {
+    const v = VERSIONS[i];
+    document.body.style.setProperty("--accent", v.accent);
+    $("cardNo").textContent = "Nº " + v.no + " — 2026";
+    $("cardName").textContent = v.name;
+    $("cardLine").textContent = v.line;
+    $("cardTech").textContent = v.tech;
+    $("cardEnter").href = v.href;
+  }
+}
+
+/* dots + outro grid */
+const dots = $("dots");
+VERSIONS.forEach((v, i) => {
+  const a = document.createElement("a");
+  a.href = "#";
+  a.title = v.no + " " + v.name;
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const max = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: max * ((i + 1) / (N + 1)), behavior: REDUCED ? "instant" : "smooth" });
+  });
+  dots.appendChild(a);
+});
+$("outroGrid").innerHTML = VERSIONS.map((v) =>
+  `<a href="${v.href}" style="--accent:${v.accent}"><b>${v.no}</b><span>${v.name}</span></a>`).join("");
+
+/* ============================================================
+   Step inside — fly into a frame, flash, navigate
+   ============================================================ */
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const flyState = { t: 0 };
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (flying) return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects(frames.map((f) => f.art));
+  if (!hits.length) return;
+  const f = frames[hits[0].object.userData.index];
+  flying = true;
+  setCard(f.art.userData.index);
+  const fromPos = camera.position.clone();
+  const fwd = new THREE.Vector3(Math.sin(f.group.rotation.y), 0, Math.cos(f.group.rotation.y));
+  const toPos = f.group.position.clone().add(fwd.multiplyScalar(0.55));
+  const look = f.group.position.clone();
+  flyState.t = 0;
+  gsap.to(flyState, {
+    t: 1, duration: REDUCED ? 0.2 : 1.15, ease: "power2.in",
+    onUpdate() {
+      camera.position.lerpVectors(fromPos, toPos, flyState.t);
+      camera.lookAt(look);
+    },
+  });
+  gsap.to($("flash"), {
+    opacity: 1, duration: REDUCED ? 0.2 : 0.5, delay: REDUCED ? 0 : 0.75, ease: "power2.in",
+    onComplete() { window.location.href = f.v.href; },
+  });
+});
+
+canvas.style.cursor = "default";
+addEventListener("pointermove", (e) => {
+  if (flying) return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  canvas.style.cursor = ray.intersectObjects(frames.map((f) => f.art)).length ? "pointer" : "default";
+  mouse.tx = ndc.x;
+});
+
+/* ============================================================
+   Loop
+   ============================================================ */
+const mouse = { x: 0, tx: 0 };
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = NARROW.matches ? 58 : 44;
+    camera.updateProjectionMatrix();
+  }
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  resize();
+  const t = clock.getElapsedTime();
+  p += (targetP - p) * (REDUCED ? 1 : 0.07);
+  mouse.x += (mouse.tx - mouse.x) * 0.05;
+
+  const camZ = Z0 + (Z1 - Z0) * p;
+
+  if (!flying) {
+    camera.position.set(pathX(camZ) + mouse.x * 0.12, EYE + Math.sin(t * 1.8) * 0.006, camZ);
+    camera.lookAt(pathX(camZ - 3) + mouse.x * 0.4, EYE - 0.03, camZ - 3);
+  }
+
+  /* the guide aircraft — low, just ahead, never over the art */
+  const dz = camZ - 1.8;
+  const endZ = Z1 - 1.5;
+  const droneZ = Math.max(dz, endZ);
+  rig.position.set(pathX(droneZ), 0.95 + Math.sin(t * 1.3) * 0.025, droneZ);
+  rig.rotation.y = Math.PI + (pathX(droneZ - 0.5) - pathX(droneZ)) * 2.2;
+  rig.rotation.z = (pathX(droneZ - 0.5) - pathX(droneZ)) * 3.4;
+  droneSpot.position.set(rig.position.x, 4.2, rig.position.z + 0.6);
+  droneSpot.target.position.copy(rig.position);
+
+  /* frames brighten as you arrive */
+  let nearest = -1, nearestD = 1e9;
+  frames.forEach((f, i) => {
+    const d = Math.abs(f.z - (camZ - LOOK));
+    /* frames go dark as you brush past them */
+    const passFade = THREE.MathUtils.clamp(((camZ - 1.2) - f.z) / 1.2, 0, 1);
+    const lit = THREE.MathUtils.clamp(1.25 - d / (SPACING * 1.25), 0, 1) * passFade;
+    const b = 0.06 + 0.94 * (0.18 + 0.82 * lit) * passFade;
+    f.art.material.color.setScalar(b);
+    f.glow.material.opacity = (0.12 + lit * 0.55) * passFade;
+    f.pool.material.opacity = (0.03 + lit * 0.12) * passFade;
+    if (d < nearestD) { nearestD = d; nearest = i; }
+  });
+
+  /* chrome state */
+  const seg = p * (N + 1);
+  const atIntro = seg < 0.55;
+  const atOutro = seg > N + 0.42;
+  $("ovIntro").classList.toggle("is-on", atIntro);
+  $("ovOutro").classList.toggle("is-on", atOutro);
+  setCard(atIntro || atOutro ? -1 : nearest);
+
+  renderer.render(scene, camera);
+
+  window.__state = () => ({
+    p: +p.toFixed(3), camZ: +camZ.toFixed(2), nearest, card: currentIdx,
+    flying, intro: atIntro, outro: atOutro,
+  });
+});
+
+/* verification hooks */
+window.__hideFrame = (i, on) => { frames[i].group.visible = on === undefined ? false : on; };
+window.__debugFrames = () => frames.map((f, i) => {
+  const v = f.group.position.clone().project(camera);
+  return {
+    i, z: +f.z.toFixed(1),
+    b: +f.art.material.color.r.toFixed(2),
+    sx: Math.round((v.x * 0.5 + 0.5) * innerWidth),
+    behind: v.z > 1,
+  };
+});
+window.__project = (i) => {
+  const v = frames[i].group.position.clone().project(camera);
+  return [Math.round((v.x * 0.5 + 0.5) * innerWidth), Math.round((-v.y * 0.5 + 0.5) * innerHeight)];
+};
+
+onScroll();
+window.__loaded = true;
+</script>
+</body>
+</html>

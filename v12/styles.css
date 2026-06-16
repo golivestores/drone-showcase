@@ -1,0 +1,334 @@
+/* ============================================================
+   FIELD STRIP — service-manual design system
+   ============================================================ */
+:root {
+  --bone: #f3f1ea;
+  --ink: #17181c;
+  --ink-soft: #6b6c70;
+  --card: #ffffff;
+  --red: #d92b2b;
+  --hairline: rgba(23, 24, 28, 0.14);
+  --shadow: 0 14px 40px rgba(23, 24, 28, 0.14);
+  --font-body: "Familjen Grotesk", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* ============================================================
+   Rail (header)
+   ============================================================ */
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem clamp(1.25rem, 4vw, 3rem);
+  background: rgba(243, 241, 234, 0.88);
+  border-bottom: 2px solid var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.rail-mark {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+}
+
+.rail-dot { color: var(--red); padding: 0 0.3em; }
+
+.rail-sub { font-size: 0.56rem; color: var(--ink-soft); }
+
+.engine {
+  margin-left: auto;
+  font-size: 0.56rem;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+}
+
+/* ============================================================
+   Pitch
+   ============================================================ */
+.pitch {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 5.5rem) clamp(1.25rem, 4vw, 3rem) 2rem;
+}
+
+.kicker {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--red);
+  margin-bottom: 1.3rem;
+}
+
+.h1 {
+  font-weight: 700;
+  font-size: clamp(2.9rem, 8vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.h1 em { font-style: normal; color: var(--red); }
+
+.h1-center { text-align: center; }
+
+.lede {
+  max-width: 37rem;
+  margin-top: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 1.12rem;
+}
+
+.lede b { color: var(--ink); font-weight: 600; }
+
+.lede-center { margin-left: auto; margin-right: auto; text-align: center; }
+
+/* ============================================================
+   The bay
+   ============================================================ */
+.bay {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1rem clamp(1.25rem, 4vw, 3rem) 3.5rem;
+}
+
+.bench {
+  position: relative;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+#shop {
+  display: block;
+  width: 100%;
+  height: clamp(420px, 62vh, 640px);
+}
+
+.panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 240px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(23, 24, 28, 0.18);
+}
+
+.panel-head {
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.7rem 1rem;
+  background: var(--ink);
+  color: var(--bone);
+}
+
+.panel-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 0.4rem;
+}
+
+.btn-strip, .btn-rebuild {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  border-radius: 8px;
+  padding: 0.75rem 0.4rem;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.2s, opacity 0.2s;
+}
+
+.btn-strip {
+  color: var(--card);
+  background: var(--red);
+  border: 2px solid var(--red);
+}
+
+.btn-rebuild {
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+}
+
+.btn-strip:hover:not(:disabled), .btn-rebuild:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.btn-strip:disabled, .btn-rebuild:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.slowmo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.6rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.slowmo input { accent-color: var(--red); }
+
+.tele {
+  border-top: 2px solid var(--hairline);
+  padding: 0.7rem 1rem 0.9rem;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.58rem;
+}
+
+.tele span { display: flex; justify-content: space-between; }
+.tele i { font-style: normal; color: var(--ink-soft); }
+.tele b { color: var(--ink); }
+
+.bay-hint {
+  margin-top: 0.8rem;
+  font-size: 0.56rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ============================================================
+   Facts + CTA + footer
+   ============================================================ */
+.facts {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.fact {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 1.6rem 1.5rem;
+  box-shadow: 6px 6px 0 rgba(23, 24, 28, 0.12);
+}
+
+.fact-n {
+  font-size: 0.6rem;
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.fact h3 {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.fact p { color: var(--ink-soft); font-size: 0.95rem; }
+
+.book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+}
+
+.btn-cta {
+  display: inline-block;
+  margin-top: 2.2rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--bone);
+  background: var(--ink);
+  padding: 1rem 2.2rem;
+  border-radius: 999px;
+  transition: transform 0.25s, background 0.25s;
+}
+
+.btn-cta:hover { transform: translateY(-2px); background: var(--red); }
+
+.book-note {
+  margin-top: 1.7rem;
+  font-size: 0.58rem;
+  color: var(--ink-soft);
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 2px solid var(--ink);
+  padding: 1.6rem clamp(1.25rem, 4vw, 3rem) 2.4rem;
+  font-size: 0.56rem;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 900px) {
+  .rail-sub { display: none; }
+  .facts { grid-template-columns: 1fr; }
+
+  .panel {
+    position: static;
+    width: 100%;
+    border: none;
+    border-top: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #shop { height: 52vh; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 1rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn-strip, .btn-rebuild, .btn-cta { transition: none; }
+}

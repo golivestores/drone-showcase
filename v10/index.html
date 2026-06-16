@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotter — Detection That Never Blinks</title>
+<meta name="description" content="Drop an aerial photo. A vision model runs inside this browser tab and marks every vehicle, person and machine it finds. Nothing is uploaded, anywhere.">
+<meta name="theme-color" content="#0a0d0b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' fill='none' stroke='%2346ff9d' stroke-width='2'/><circle cx='12' cy='12' r='3' fill='%2346ff9d'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="mark" href="#top">SPOTTER<span class="mark-dot">▣</span></a>
+  <span class="bar-sub mono">ONBOARD VISION · RUNS IN THIS TAB</span>
+  <span class="engine mono" id="engineBadge">ENGINE: …</span>
+</header>
+
+<main id="top">
+
+  <!-- ============ PITCH ============ -->
+  <section class="pitch">
+    <p class="kicker mono">EXPERIMENT V10 · IN-BROWSER AI</p>
+    <h1 class="h1">Detection that<br>never <em>blinks.</em></h1>
+    <p class="lede">
+      Drop an aerial photo below. A vision model is running <b>inside this
+      browser tab</b> — it will mark every vehicle, person and machine it
+      finds, and the photo never leaves your computer. Pull your network
+      cable after the model loads; it still works.
+    </p>
+  </section>
+
+  <!-- ============ CONSOLE ============ -->
+  <section class="console" id="console">
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="view"></canvas>
+        <div class="stage-empty" id="stageEmpty">
+          <p class="mono" id="stageStatus">INITIALIZING …</p>
+          <div class="loadbar"><div class="loadbar-fill" id="loadFill"></div></div>
+          <p class="stage-hint">…or drop any photo here once the model is ready</p>
+        </div>
+      </div>
+      <div class="samples" id="samples">
+        <span class="samples-label mono">SAMPLE FRAMES</span>
+        <!-- thumbnails injected -->
+        <label class="thumb thumb-upload">
+          <input type="file" id="fileInput" accept="image/*">
+          + YOUR PHOTO
+        </label>
+      </div>
+    </div>
+
+    <aside class="findings">
+      <header class="findings-head mono">
+        <span>FINDINGS</span>
+        <span id="inferStats">—</span>
+      </header>
+      <ul class="findings-list" id="findingsList">
+        <li class="findings-empty">No frame analysed yet.</li>
+      </ul>
+      <footer class="findings-foot mono">
+        MODEL YOLOS-TINY · COCO CLASSES · <span id="deviceNote">…</span>
+      </footer>
+    </aside>
+  </section>
+
+  <!-- ============ FACTS ============ -->
+  <section class="facts">
+    <div class="fact">
+      <p class="fact-n mono">01</p>
+      <h3>Nothing is uploaded</h3>
+      <p>The model weights download once into this tab. Your photos are
+      analysed on your own GPU and never touch a server — ours or anyone's.</p>
+    </div>
+    <div class="fact">
+      <p class="fact-n mono">02</p>
+      <h3>The same eye flies</h3>
+      <p>This is the class of model our aircraft run onboard, against
+      thermal and zoom feeds, graded against each site's baseline.</p>
+    </div>
+    <div class="fact">
+      <p class="fact-n mono">03</p>
+      <h3>Your classes, not COCO's</h3>
+      <p>The demo speaks COCO — cars, people, boats. In production we
+      fine-tune to your catalogue: cracked insulators, missing bolts,
+      unclosed gates.</p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="book" id="book">
+    <h2 class="h1 h1-center">Point it at<br><em>your problem.</em></h2>
+    <p class="lede lede-center">
+      One pilot survey, your imagery, a detector tuned to the things you
+      actually lose money on.
+    </p>
+    <a class="btn-spot" href="mailto:vision@spotter.aero">Book a vision pilot</a>
+    <p class="book-note mono">VISION@SPOTTER.AERO · MODELS DELIVERED WITH CONFUSION MATRICES</p>
+  </section>
+
+  <footer class="base mono">
+    <span>SPOTTER · ONBOARD VISION</span>
+    <span>TRANSFORMERS.JS · ONNX RUNTIME · WEBGPU</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script type="module">
+/* ============================================================
+   SPOTTER — in-browser object detection
+   transformers.js v3 · WebGPU with WASM fallback · zero upload
+   ============================================================ */
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/dist/transformers.min.js";
+
+env.allowLocalModels = false;
+
+const $ = (id) => document.getElementById(id);
+const badge = $("engineBadge");
+const statusEl = $("stageStatus");
+const loadFill = $("loadFill");
+const stageEmpty = $("stageEmpty");
+const canvas = $("view");
+const ctx = canvas.getContext("2d");
+const findingsList = $("findingsList");
+const inferStats = $("inferStats");
+
+const PALETTE = ["#46ff9d", "#ffd23f", "#19c8ff", "#ff5a8a", "#c489ff", "#ff8a3d"];
+const colorFor = (label) => {
+  let h = 0;
+  for (const c of label) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return PALETTE[Math.abs(h) % PALETTE.length];
+};
+
+/* sample frames are probed at runtime; only live URLs become thumbnails */
+const SAMPLE_CANDIDATES = [
+  ["city-streets", "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/city-streets.jpg"],
+  ["savanna", "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/savanna.jpg"],
+  ["football-match", "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/football-match.jpg"],
+  ["cats", "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/cats.jpg"],
+];
+
+let detector = null;
+let busy = false;
+
+init().catch((e) => {
+  badge.textContent = "ENGINE: FAILED";
+  statusEl.textContent = "MODEL FAILED TO LOAD — " + String(e.message || e).slice(0, 80);
+  console.error(e);
+});
+
+async function init() {
+  /* pick a device honestly */
+  let device = "wasm";
+  if (navigator.gpu) {
+    try {
+      if (await navigator.gpu.requestAdapter()) device = "webgpu";
+    } catch (e) { /* wasm it is */ }
+  }
+  badge.textContent = "ENGINE: LOADING…";
+  $("deviceNote").textContent = device.toUpperCase();
+
+  const opts = {
+    device,
+    dtype: device === "webgpu" ? "fp16" : "q8",
+    progress_callback: (p) => {
+      if (p.status === "progress" && p.file && p.file.endsWith(".onnx")) {
+        const pct = Math.round(p.progress || 0);
+        statusEl.textContent = `DOWNLOADING MODEL ${pct}%`;
+        loadFill.style.width = pct + "%";
+      }
+    },
+  };
+
+  try {
+    detector = await pipeline("object-detection", "Xenova/yolos-tiny", opts);
+  } catch (e) {
+    if (device === "webgpu") {
+      /* fall back to wasm + q8 */
+      device = "wasm";
+      $("deviceNote").textContent = "WASM (FALLBACK)";
+      detector = await pipeline("object-detection", "Xenova/yolos-tiny", { ...opts, device, dtype: "q8" });
+    } else {
+      throw e;
+    }
+  }
+
+  badge.textContent = device === "webgpu" ? "ENGINE: WEBGPU" : "ENGINE: WASM";
+  statusEl.textContent = "READY — PICK A SAMPLE FRAME";
+  loadFill.parentElement.style.display = "none";
+
+  await buildSamples();
+  wireDropzone();
+}
+
+/* ---------- samples ---------- */
+async function buildSamples() {
+  const wrap = $("samples");
+  const uploadBtn = wrap.querySelector(".thumb-upload");
+  for (const [name, url] of SAMPLE_CANDIDATES) {
+    try {
+      const r = await fetch(url, { method: "HEAD" });
+      if (!r.ok) continue;
+    } catch (e) { continue; }
+    const b = document.createElement("button");
+    b.className = "thumb";
+    b.textContent = name.toUpperCase().replace(/-/g, " ");
+    b.addEventListener("click", () => analyse(url, name));
+    wrap.insertBefore(b, uploadBtn);
+  }
+}
+
+/* ---------- drop / file ---------- */
+function wireDropzone() {
+  const stage = $("stage");
+  ["dragover", "dragenter"].forEach((ev) =>
+    stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.add("is-drag"); }));
+  ["dragleave", "drop"].forEach((ev) =>
+    stage.addEventListener(ev, (e) => { e.preventDefault(); stage.classList.remove("is-drag"); }));
+  stage.addEventListener("drop", (e) => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type.startsWith("image/")) analyse(URL.createObjectURL(f), f.name);
+  });
+  $("fileInput").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (f) analyse(URL.createObjectURL(f), f.name);
+  });
+}
+
+/* ---------- the work ---------- */
+async function analyse(src, name) {
+  if (!detector || busy) return;
+  busy = true;
+  stageEmpty.style.display = "flex";
+  statusEl.textContent = "RUNNING …";
+
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
+
+  /* fit canvas to stage width, keep aspect */
+  const maxW = $("stage").clientWidth;
+  const scale = Math.min(1, maxW / img.naturalWidth);
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  const t0 = performance.now();
+  let out = [];
+  try {
+    out = await detector(src, { threshold: 0.35 });
+  } catch (e) {
+    statusEl.textContent = "DETECTION FAILED — " + String(e.message || e).slice(0, 60);
+    busy = false;
+    return;
+  }
+  const ms = Math.round(performance.now() - t0);
+
+  /* draw boxes (model returns pixel coords on the original image) */
+  ctx.lineWidth = 2;
+  ctx.font = "700 12px 'JetBrains Mono', monospace";
+  out.forEach(({ label, score, box }) => {
+    const c = colorFor(label);
+    const x = box.xmin * scale, y = box.ymin * scale;
+    const w = (box.xmax - box.xmin) * scale, h = (box.ymax - box.ymin) * scale;
+    ctx.strokeStyle = c;
+    ctx.strokeRect(x, y, w, h);
+    const tag = `${label.toUpperCase()} ${(score * 100) | 0}`;
+    const tw = ctx.measureText(tag).width + 10;
+    ctx.fillStyle = c;
+    ctx.fillRect(x - 1, y - 18, tw, 18);
+    ctx.fillStyle = "#0a0d0b";
+    ctx.fillText(tag, x + 4, y - 5);
+  });
+
+  /* findings panel */
+  const counts = {};
+  out.forEach(({ label }) => { counts[label] = (counts[label] || 0) + 1; });
+  findingsList.innerHTML = "";
+  if (out.length === 0) {
+    findingsList.innerHTML = `<li class="findings-empty">Nothing above 35 % confidence in “${name}”.</li>`;
+  } else {
+    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([label, n]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<i style="background:${colorFor(label)}"></i><span>${label}</span><b class="mono">×${n}</b>`;
+      findingsList.appendChild(li);
+    });
+  }
+  inferStats.textContent = `${out.length} OBJ · ${ms} MS`;
+  stageEmpty.style.display = "none";
+  busy = false;
+}
+</script>
+</body>
+</html>

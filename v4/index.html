@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alto Aerial — Above the Weather</title>
+<meta name="description" content="Alto flies scheduled drone freight above fog, traffic and closed passes. Lift off at your dock, land at theirs — whatever the weather below.">
+<meta name="theme-color" content="#bfe3ff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M2 16l9-3 2-9 2 1-1 8 8 3-1 2-8-1-4 6-2-1 2-6z' fill='%23ff5a1f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <a class="brand" href="#top">ALTO<span class="brand-dot">✈</span>AERIAL</a>
+  <nav class="topbar-nav" aria-label="Primary">
+    <a href="#climb">Climb</a>
+    <a href="#cruise">Cruise</a>
+    <a href="#descent">Descent</a>
+  </nav>
+  <a class="btn-pill" href="#arrival">Book a flight</a>
+</header>
+
+<!-- route ribbon: the whole page is one flight -->
+<div class="ribbon" aria-hidden="true">
+  <span class="ribbon-label">DCK</span>
+  <div class="ribbon-track">
+    <span class="ribbon-tick" style="left: 28%"></span>
+    <span class="ribbon-tick" style="left: 55%"></span>
+    <span class="ribbon-tick" style="left: 80%"></span>
+    <span class="ribbon-plane" id="ribbonPlane">✈</span>
+  </div>
+  <span class="ribbon-label">DST</span>
+</div>
+
+<main id="top">
+
+  <!-- ============ TAKEOFF ============ -->
+  <section class="panel takeoff">
+    <p class="eyebrow" data-rise>ALTO AERIAL LOGISTICS · DAILY SERVICE · ALL WEATHER BELOW</p>
+    <h1 class="display" >
+      <span class="line"><span class="line-in" data-line>Above</span></span>
+      <span class="line"><span class="line-in" data-line>the weather<i class="orange">.</i></span></span>
+    </h1>
+    <p class="lede" data-rise>
+      Scheduled drone freight that climbs over fog, traffic and closed mountain
+      passes. Lift off at your dock, land at theirs — rain or shine below.
+    </p>
+    <div class="cta-row" data-rise>
+      <a class="btn-pill" href="#arrival">Book the first flight</a>
+      <a class="btn-quiet" href="#climb">Begin the climb ↓</a>
+    </div>
+  </section>
+
+  <!-- ============ WP-01 CLIMB ============ -->
+  <section class="panel wp" id="climb">
+    <article class="pass" data-rise>
+      <header class="pass-head">
+        <span class="pass-wp">WP-01</span>
+        <span class="pass-name">CLIMB · WHAT WE CARRY</span>
+        <span class="pass-alt">FL090</span>
+      </header>
+      <div class="pass-body">
+        <div class="pass-cell">
+          <h3>Express freight</h3>
+          <p>Same-day parts and documents across the valley while trucks queue at the pass.</p>
+          <p class="pass-meta">18 KG · 120 KM · DOOR TO DOOR</p>
+        </div>
+        <div class="pass-cell">
+          <h3>Cold chain</h3>
+          <p>Vaccines and samples in a sealed, logged two-to-eight-degree hold. The graph lands with the box.</p>
+          <p class="pass-meta">2–8 °C · LOGGED · CERTIFIED</p>
+        </div>
+        <div class="pass-cell">
+          <h3>Standing routes</h3>
+          <p>A timetable, not a call-out: your dock to their dock, four rotations a day, published like a bus line.</p>
+          <p class="pass-meta">4× DAILY · 99.97 % KEPT</p>
+        </div>
+      </div>
+      <footer class="pass-foot">
+        <span class="barcode" aria-hidden="true"></span>
+        <span class="pass-foot-note">CARRIAGE ABOVE WEATHER — NO SURCHARGE</span>
+      </footer>
+    </article>
+  </section>
+
+  <!-- ============ WP-02 CRUISE ============ -->
+  <section class="panel wp" id="cruise">
+    <article class="pass" data-rise>
+      <header class="pass-head">
+        <span class="pass-wp">WP-02</span>
+        <span class="pass-name">CRUISE · THE FLEET IN FORMATION</span>
+        <span class="pass-alt">FL300</span>
+      </header>
+      <div class="pass-body pass-body-stats">
+        <div class="pass-stat"><span class="stat-big" data-count data-to="38">0</span><span class="stat-cap">aircraft in formation right now</span></div>
+        <div class="pass-stat"><span class="stat-big" data-count data-to="1204">0</span><span class="stat-cap">flights completed this month</span></div>
+        <div class="pass-stat"><span class="stat-big" data-count data-to="22">0</span><span class="stat-cap">minutes, median dock-to-dock</span></div>
+        <div class="pass-stat"><span class="stat-big" data-count data-to="0">0</span><span class="stat-cap">weather cancellations this year</span></div>
+      </div>
+      <footer class="pass-foot">
+        <span class="barcode" aria-hidden="true"></span>
+        <span class="pass-foot-note">LOOK UP — THE FORMATION IS PASSING OVERHEAD</span>
+      </footer>
+    </article>
+  </section>
+
+  <!-- ============ WP-03 DESCENT ============ -->
+  <section class="panel wp" id="descent">
+    <article class="pass" data-rise>
+      <header class="pass-head">
+        <span class="pass-wp">WP-03</span>
+        <span class="pass-name">DESCENT · WORD FROM THE GROUND</span>
+        <span class="pass-alt">FL090</span>
+      </header>
+      <div class="pass-body">
+        <blockquote class="pass-quote">
+          <p>“The pass closes forty days a winter. Our spare parts stopped caring
+          two seasons ago — Alto just goes over the top of all of it.”</p>
+          <cite>Plant Manager · Alpine Components GmbH</cite>
+        </blockquote>
+      </div>
+      <footer class="pass-foot">
+        <span class="barcode" aria-hidden="true"></span>
+        <span class="pass-foot-note">ON-TIME ARRIVAL GUARANTEED OR THE FLIGHT IS FREE</span>
+      </footer>
+    </article>
+  </section>
+
+  <!-- ============ ARRIVAL / CTA ============ -->
+  <section class="panel arrival" id="arrival">
+    <p class="eyebrow" data-rise>ARRIVAL · GATE OPEN</p>
+    <h2 class="display display-md" data-rise>Your cargo,<br>boarding <i class="orange">now.</i></h2>
+    <p class="lede" data-rise>
+      First flight over your route within ten working days. If the weather
+      grounds us, the flight is free — it won't.
+    </p>
+    <div class="cta-row" data-rise>
+      <a class="btn-pill" href="mailto:dispatch@altoaerial.com">Book the first flight</a>
+    </div>
+    <p class="arrival-note" data-rise>DISPATCH@ALTOAERIAL.COM · ANSWERED BEFORE THE NEXT ROTATION</p>
+  </section>
+
+  <footer class="groundcrew">
+    <span>ALTO AERIAL · EST. 2021</span>
+    <span>CAA APPROVED · BVLOS DAY OPS</span>
+    <span>© 2026</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

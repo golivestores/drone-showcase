@@ -1,0 +1,248 @@
+/* ============================================================
+   AVELINE — private unveiling design system
+   noir · champagne · crimson silk · Bodoni invitation
+   ============================================================ */
+:root {
+  --noir: #0d0b09;
+  --ivory: #f4efe6;
+  --ivory-dim: #9d9483;
+  --champagne: #d8c39a;
+  --silk: #7a1b2a;
+  --font-display: "Bodoni Moda", "Didot", serif;
+  --font-body: "Jost", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--noir);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--champagne); outline-offset: 4px; }
+
+#theatre {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#theatre:active { cursor: grabbing; }
+
+/* ============================================================
+   Masthead
+   ============================================================ */
+.mast {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.5rem clamp(1.4rem, 4vw, 3.2rem);
+  pointer-events: none;
+}
+
+.mast-house {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.34em;
+}
+
+.mast-event {
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+  color: var(--champagne);
+}
+
+/* ============================================================
+   Invitation (pre-reveal)
+   ============================================================ */
+.invite {
+  position: fixed;
+  left: clamp(0.6rem, 3.5vw, 3rem);
+  bottom: clamp(1.2rem, 5vh, 3.2rem);
+  max-width: 32rem;
+  padding: 1.8rem 2rem 1.8rem 1.6rem;
+  border-radius: 20px;
+  background: radial-gradient(130% 130% at 12% 88%, rgba(13, 11, 9, 0.85) 38%, rgba(13, 11, 9, 0) 72%);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.invite.is-gone {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+}
+
+.lede {
+  margin-top: 1.1rem;
+  max-width: 24rem;
+  color: var(--ivory-dim);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.invite-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 1.7rem;
+  flex-wrap: wrap;
+}
+
+.cta {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--noir);
+  background: var(--champagne);
+  border: 1px solid var(--champagne);
+  border-radius: 999px;
+  padding: 0.95rem 2rem;
+  cursor: pointer;
+  transition: background 0.3s, color 0.3s, transform 0.25s;
+}
+
+.cta:hover { background: transparent; color: var(--champagne); transform: translateY(-2px); }
+
+.cta-or {
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--ivory-dim);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   Debut (post-reveal)
+   ============================================================ */
+.debut {
+  position: fixed;
+  left: clamp(1.4rem, 5vw, 4.5rem);
+  bottom: clamp(2rem, 7vh, 4.5rem);
+  max-width: 34rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.1s ease 0.5s, transform 1.1s ease 0.5s;
+  pointer-events: none;
+}
+
+.debut.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+.debut-kicker {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--champagne);
+  margin-bottom: 1rem;
+}
+
+.display-sm { font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
+
+.display em { font-style: italic; color: var(--champagne); }
+
+.debut-specs {
+  display: flex;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  list-style: none;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.debut-specs b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  color: var(--ivory);
+}
+
+.debut-specs span {
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+}
+
+.cta-line {
+  display: inline-block;
+  margin-top: 1.7rem;
+  text-decoration: none;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.base {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  padding: 0 1.4rem 1.1rem;
+  font-size: 0.52rem;
+  letter-spacing: 0.22em;
+  color: rgba(157, 148, 131, 0.55);
+  pointer-events: none;
+  text-align: right;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  .mast { flex-direction: column; gap: 0.3rem; }
+
+  .invite, .debut {
+    left: 1.2rem;
+    right: 1.2rem;
+    bottom: 3.4rem;
+    max-width: 100%;
+  }
+
+  .lede { font-size: 0.92rem; }
+
+  .display-sm { font-size: 1.75rem; }
+
+  .debut-specs { margin-top: 1rem; gap: 1rem; flex-wrap: nowrap; }
+
+  .debut-specs li { flex: 1; min-width: 0; }
+
+  .debut-specs b { font-size: 1.02rem; }
+
+  .debut-specs span { font-size: 0.52rem; letter-spacing: 0.08em; }
+
+  .cta-line { margin-top: 1.2rem; }
+
+  .base { left: 1.2rem; right: auto; align-items: flex-start; text-align: left; padding-bottom: 0.8rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .invite, .debut, .cta { transition: none; }
+}

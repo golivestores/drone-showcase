@@ -1,0 +1,311 @@
+/* ============================================================
+   MAGPIE WORKS — two colours, zero nonsense
+   ============================================================ */
+:root {
+  --paper: #f2f2ee;
+  --ink: #141414;
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+table { border-collapse: collapse; }
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   Canvas
+   ============================================================ */
+#halftone {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  image-rendering: pixelated;
+}
+
+main { position: relative; z-index: 1; }
+
+/* ============================================================
+   Masthead
+   ============================================================ */
+.mast {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  padding: 0.9rem clamp(1rem, 3vw, 2rem);
+  background: var(--paper);
+  border-bottom: 3px solid var(--ink);
+}
+
+.mast-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.03em;
+}
+
+.mast-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  border-left: 2px solid var(--ink);
+  padding-left: 1.2rem;
+}
+
+.mast-nav {
+  display: flex;
+  gap: 1.5rem;
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.mast-nav a { border-bottom: 2px solid transparent; padding-bottom: 2px; }
+.mast-nav a:hover { border-color: var(--ink); }
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn-ink {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  padding: 0.75rem 1.5rem;
+  border: 3px solid var(--ink);
+  transition: background 0.12s steps(2), color 0.12s steps(2);
+}
+
+.btn-ink:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.btn-paper {
+  display: inline-block;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  padding: 0.85rem 1.8rem;
+  border: 3px solid var(--paper);
+  transition: background 0.12s steps(2), color 0.12s steps(2);
+}
+
+.btn-paper:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-wide { font-size: clamp(0.9rem, 2.6vw, 1.4rem); }
+
+.link-ink {
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  border-bottom: 3px solid var(--ink);
+  padding-bottom: 3px;
+  align-self: center;
+}
+
+/* ============================================================
+   Spreads (canvas-backed sections)
+   ============================================================ */
+.spread {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 6.5rem clamp(1rem, 4vw, 3.5rem) 4rem;
+}
+
+.hero { padding-top: 8rem; }
+
+.plate-right { justify-content: flex-start; }
+.plate-left { justify-content: flex-end; }
+
+.block {
+  width: min(560px, 100%);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  padding: 2rem 2.1rem 2.2rem;
+}
+
+.block-hero { width: min(640px, 100%); }
+
+.kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.7rem;
+  margin-bottom: 1.5rem;
+}
+
+.huge {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8.5vw, 6.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.big {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5.5vw, 3.9rem);
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+}
+
+.copy {
+  margin-top: 1.4rem;
+  max-width: 30rem;
+  font-size: 1.05rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-top: 1.8rem;
+}
+
+.mini-table {
+  width: 100%;
+  margin-top: 1.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.mini-table td {
+  border: 2px solid var(--ink);
+  padding: 0.5rem 0.75rem;
+}
+
+.mini-table td:last-child { text-align: right; }
+
+/* ============================================================
+   Sheets (full-width solid sections)
+   ============================================================ */
+.sheet {
+  position: relative;
+  background: var(--paper);
+  border-top: 3px solid var(--ink);
+  padding: clamp(5rem, 9vw, 8rem) clamp(1rem, 4vw, 3.5rem);
+}
+
+.sheet-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.sheet-invert {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kicker-invert { border-color: var(--paper); }
+
+.copy-invert { opacity: 0.92; }
+
+.spec-table {
+  width: 100%;
+  margin-top: 2.4rem;
+  font-size: clamp(0.82rem, 1.7vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.spec-table td {
+  border: 3px solid var(--ink);
+  padding: 0.95rem 1.2rem;
+}
+
+.spec-table td:last-child { text-align: right; }
+
+.spec-table tr:hover td {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.price-line {
+  margin-top: 0.6rem;
+  font-size: clamp(4.4rem, 14vw, 11rem);
+}
+
+.price-per { font-size: 0.32em; letter-spacing: 0.05em; }
+
+.order-inner { text-align: left; }
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.basement {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-top: 3px solid var(--ink);
+  padding: 1.4rem clamp(1rem, 4vw, 3.5rem) 2rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: var(--paper);
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 900px) {
+  .mast-tag, .mast-nav { display: none; }
+
+  .spread {
+    align-items: flex-end;
+    padding-bottom: 2.5rem;
+  }
+
+  .block { box-shadow: 6px 6px 0 var(--ink); }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 1rem; }
+  .block { padding: 1.5rem 1.3rem 1.7rem; }
+  .spec-table td { padding: 0.7rem 0.7rem; }
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn-ink, .btn-paper, .spec-table tr td { transition: none; }
+}

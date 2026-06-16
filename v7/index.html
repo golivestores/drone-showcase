@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Vol — Flight, Finished by Hand</title>
+<meta name="description" content="Atelier Vol builds aircraft the way watchmakers build movements. One carbon monocoque, an edition of 250, a private viewing by appointment.">
+<meta name="theme-color" content="#121110">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%23c9a96a' stroke-width='1.4'/><circle cx='12' cy='12' r='2' fill='%23c9a96a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<canvas id="gallery" aria-hidden="true"></canvas>
+
+<header class="house">
+  <a class="house-mark" href="#top">ATELIER&nbsp;VOL</a>
+  <span class="house-ed">ÉDITION N°7</span>
+  <a class="gold-link" href="#viewing">Arrange a viewing</a>
+</header>
+
+<main id="top">
+
+  <!-- ============ ENTRY ============ -->
+  <section class="room entry">
+    <div class="label" data-veil>
+      <p class="kicker">An exhibition of one aircraft</p>
+      <h1 class="title-xl" id="entryTitle">Flight, finished<br>by hand.</h1>
+      <p class="body">
+        Atelier Vol builds aircraft the way watchmakers build movements —
+        slowly, in small rooms, by people who sign their work.
+      </p>
+      <p class="hint"><span class="hint-ring" aria-hidden="true"></span>Drag anywhere to turn the piece</p>
+    </div>
+    <p class="entry-cue">Walk the rooms&nbsp;↓</p>
+  </section>
+
+  <!-- ============ EXHIBIT I ============ -->
+  <section class="room room-right" id="ex1">
+    <div class="label" data-veil>
+      <p class="kicker">Exhibit I</p>
+      <h2 class="title">Monocoque</h2>
+      <p class="meta">Carbon fibre · 214 g · 2026</p>
+      <p class="body">
+        One piece of carbon, laid by hand and cured for nine hours.
+        There is no seam to fail, so it does not.
+      </p>
+      <p class="meta meta-foot">Edition of 250 · Signed inside the hull</p>
+    </div>
+  </section>
+
+  <!-- ============ EXHIBIT II ============ -->
+  <section class="room room-left" id="ex2">
+    <div class="label" data-veil>
+      <p class="kicker">Exhibit II</p>
+      <h2 class="title">The gimbal</h2>
+      <p class="meta">Sapphire, brass &amp; glass · 41 g</p>
+      <p class="body">
+        A sapphire window, a brass cage, and forty-one grams of optics
+        that hold still while the world does not.
+      </p>
+      <p class="meta meta-foot">Stabilised to 0.005° · Polished by one pair of hands</p>
+    </div>
+  </section>
+
+  <!-- ============ EXHIBIT III ============ -->
+  <section class="room room-right" id="ex3">
+    <div class="label" data-veil>
+      <p class="kicker">Exhibit III</p>
+      <h2 class="title">The dock</h2>
+      <p class="meta">Walnut &amp; anodised aluminium</p>
+      <p class="body">
+        It charges the aircraft, calibrates the optics, and would not
+        embarrass a drawing room. The aircraft returns to it in any wind
+        you would still call weather.
+      </p>
+      <p class="meta meta-foot">Self-levelling · Heated · Quietly proud</p>
+    </div>
+  </section>
+
+  <!-- ============ PROVENANCE ============ -->
+  <section class="provenance" id="provenance">
+    <p class="kicker kicker-center" data-veil>Provenance</p>
+    <div class="prov-grid">
+      <div class="prov" data-veil><span class="prov-n">250</span><span class="prov-l">aircraft, then the line closes</span></div>
+      <div class="prov" data-veil><span class="prov-n">214 g</span><span class="prov-l">of monocoque, cured nine hours</span></div>
+      <div class="prov" data-veil><span class="prov-n">24 mo</span><span class="prov-l">guarantee, parts and pride</span></div>
+      <div class="prov" data-veil><span class="prov-n">P.O.A.</span><span class="prov-l">price on application, as it should be</span></div>
+    </div>
+  </section>
+
+  <!-- ============ VIEWING ============ -->
+  <section class="viewing" id="viewing">
+    <p class="kicker kicker-center" data-veil>By appointment</p>
+    <h2 class="title-xl viewing-title" data-veil>A private<br>viewing.</h2>
+    <p class="body body-center" data-veil>
+      At your site or ours. The aircraft will be flown;
+      gloves will be provided.
+    </p>
+    <a class="gold-btn" href="mailto:viewings@ateliervol.aero" data-veil>Arrange a viewing</a>
+    <p class="meta meta-center" data-veil>GENEVA · SINGAPORE · VIEWINGS@ATELIERVOL.AERO</p>
+  </section>
+
+  <footer class="colophon">
+    <span>ATELIER VOL</span>
+    <span>FLIGHT, FINISHED BY HAND</span>
+    <span>MMXXVI</span>
+  </footer>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
